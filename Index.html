@@ -1,0 +1,2339 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bachon Ka Surprise Box - Live Multiplayer Deal or No Deal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Firebase v10 Compat SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: radial-gradient(circle at top, #2563eb 0%, #1e1b4b 65%, #0f172a 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .mystery-box {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+            box-shadow: 0 7px 0 rgba(0, 0, 0, 0.3), 0 12px 20px rgba(0, 0, 0, 0.35);
+        }
+        .mystery-box:hover:not(:disabled) {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 12px 0 rgba(0, 0, 0, 0.3), 0 16px 24px rgba(0, 0, 0, 0.45);
+        }
+        .mystery-box:active:not(:disabled) {
+            transform: translateY(3px) scale(0.97);
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes suspenseShake {
+            0%, 100% { transform: rotate(0deg) scale(1.08); }
+            15% { transform: rotate(-8deg) scale(1.1); }
+            30% { transform: rotate(8deg) scale(1.12); }
+            45% { transform: rotate(-10deg) scale(1.15); }
+            60% { transform: rotate(10deg) scale(1.15); }
+            75% { transform: rotate(-6deg) scale(1.12); }
+            90% { transform: rotate(6deg) scale(1.1); }
+        }
+        .box-shaking {
+            animation: suspenseShake 0.38s ease-in-out infinite;
+            z-index: 20;
+            box-shadow: 0 0 25px #fbbf24, 0 0 45px #f59e0b !important;
+        }
+
+        @keyframes requestedPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.9), 0 8px 0 rgba(0,0,0,0.3); transform: scale(1); }
+            50% { box-shadow: 0 0 0 14px rgba(52, 211, 153, 0), 0 12px 0 rgba(0,0,0,0.3); transform: scale(1.05); }
+        }
+        .box-requested {
+            animation: requestedPulse 1s ease-in-out infinite;
+            border-color: #6ee7b7 !important;
+        }
+
+        .btn-juicy {
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.28);
+        }
+        .btn-juicy:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 rgba(0, 0, 0, 0.28);
+        }
+        .btn-juicy:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.35) rotate(-8deg); opacity: 0; }
+            70% { transform: scale(1.08) rotate(2deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: float 2.4s ease-in-out infinite;
+        }
+
+        @keyframes ring {
+            0%, 50%, 100% { transform: rotate(0deg); }
+            10%, 30% { transform: rotate(18deg); }
+            20%, 40% { transform: rotate(-18deg); }
+        }
+        .animate-ring {
+            animation: ring 1s ease-in-out infinite;
+        }
+
+        @keyframes voicePulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.75); }
+            50% { box-shadow: 0 0 0 10px rgba(251, 191, 36, 0); }
+        }
+        .host-speaking {
+            animation: voicePulse 0.85s ease-in-out infinite;
+            border-color: #fde047 !important;
+        }
+
+        @keyframes recBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        .recording-active {
+            animation: recBlink 0.7s ease-in-out infinite;
+        }
+
+        ::-webkit-scrollbar { width: 7px; }
+        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.08); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #fbbf24; border-radius: 10px; }
+    </style>
+</head>
+<body class="text-white flex flex-col justify-between" onclick="unlockAudioOnGesture()">
+
+    <!-- ========================================================================= -->
+    <!-- TOP HEADER BAR                                                            -->
+    <!-- ========================================================================= -->
+    <header class="w-full bg-indigo-950/90 backdrop-blur-md border-b-4 border-amber-400 px-3 sm:px-5 py-2.5 sticky top-0 z-30 shadow-xl">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <!-- Brand -->
+            <div class="flex items-center gap-2.5">
+                <div class="bg-amber-400 text-indigo-950 p-2 rounded-2xl shadow text-2xl animate-float">🎁</div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-2xl font-extrabold text-amber-300 leading-tight">
+                            Bachon Ka Surprise Box
+                        </h1>
+                        <span id="roomCodeBadge" class="hidden bg-emerald-500 text-indigo-950 text-xs font-extrabold px-2.5 py-0.5 rounded-full shadow">
+                            ROOM: ----
+                        </span>
+                    </div>
+                    <p id="headerRoleSubtitle" class="text-[11px] sm:text-xs text-indigo-200 font-semibold">
+                        TV Show Deal or No Deal • Live Multiplayer & Voice Studio
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button id="btnSound" onclick="toggleSound()" class="btn-juicy bg-sky-500 hover:bg-sky-400 text-white font-bold px-3 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1">
+                    <span id="soundIcon">🔊</span>
+                    <span class="hidden md:inline" id="soundLabel">Sound On</span>
+                </button>
+
+                <button onclick="openVoiceStudioModal()" class="btn-juicy bg-amber-400 hover:bg-amber-300 text-indigo-950 font-extrabold px-3 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1">
+                    <span>🎙️</span>
+                    <span>Voice Studio</span>
+                </button>
+
+                <button onclick="openFirebaseConfigModal()" class="btn-juicy bg-purple-600 hover:bg-purple-500 text-white font-bold px-2.5 py-2 rounded-xl text-xs sm:text-sm" title="Firebase Setup">
+                    ⚙️
+                </button>
+
+                <button id="btnLeaveRoom" onclick="confirmLeaveGame()" class="hidden btn-juicy bg-rose-500 hover:bg-rose-400 text-white font-bold px-3 py-2 rounded-xl text-xs sm:text-sm">
+                    🚪 Exit
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================================= -->
+    <!-- SCREEN 1: HOME / LOBBY ENTRY SCREEN                                       -->
+    <!-- ========================================================================= -->
+    <section id="homeScreen" class="max-w-4xl w-full mx-auto px-3 sm:px-6 py-6 flex-grow flex flex-col justify-center gap-5">
+        <div class="bg-indigo-950/75 backdrop-blur-md border-4 border-amber-400/80 rounded-3xl p-5 sm:p-8 shadow-2xl">
+            <div class="text-center mb-6">
+                <span class="inline-block bg-amber-400 text-indigo-950 font-extrabold text-xs px-3 py-1 rounded-full uppercase tracking-wider mb-2">
+                    Family & Kids TV Show Game
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-extrabold text-white">
+                    Sab Ke Mobiles Par Aik Sath Khelein! 📱✨
+                </h2>
+                <p class="text-indigo-200 text-xs sm:text-base mt-1">
+                    1 Host/Banker, 1 Main Player, aur baqi sab Box Holders ban kar live khel sakte hain!
+                </p>
+            </div>
+
+            <!-- Player Name Input -->
+            <div class="max-w-md mx-auto mb-6">
+                <label class="block text-xs sm:text-sm font-bold text-amber-300 mb-1.5 uppercase tracking-wider">
+                    Apna Naam Likhein (Player / Host Name):
+                </label>
+                <input id="inputPlayerName" type="text" maxlength="18" placeholder="Maslan: Hamza, Ayesha, Papa..."
+                    class="w-full bg-indigo-900/90 border-2 border-amber-400/70 rounded-2xl px-4 py-3 text-base sm:text-lg font-bold text-white placeholder-indigo-300/50 focus:outline-none focus:border-amber-300">
+            </div>
+
+            <!-- 3 Entry Mode Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Card 1: Create Live Room (Host/Banker) -->
+                <div class="bg-gradient-to-b from-amber-400/20 to-orange-500/20 border-2 border-amber-400 rounded-3xl p-4 flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="text-3xl mb-1">👑</div>
+                        <h3 class="text-lg font-extrabold text-amber-300">Create Live Room</h3>
+                        <p class="text-xs text-indigo-100 mt-1">
+                            Aap <strong>Host / Banker</strong> banenge, Room Code banayenge aur Banker ki offer bhejenge.
+                        </p>
+                    </div>
+                    <button onclick="createLiveRoom()" class="btn-juicy w-full bg-amber-400 hover:bg-amber-300 text-indigo-950 font-extrabold py-3 rounded-2xl text-sm">
+                        ➕ Room Banayein
+                    </button>
+                </div>
+
+                <!-- Card 2: Join Live Room (Kids) -->
+                <div class="bg-gradient-to-b from-emerald-400/20 to-teal-600/20 border-2 border-emerald-400 rounded-3xl p-4 flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="text-3xl mb-1">📲</div>
+                        <h3 class="text-lg font-extrabold text-emerald-300">Join Live Room</h3>
+                        <p class="text-xs text-indigo-100 mt-1">
+                            Host ka 4-digit Room Code daal kar live game mein shamil hon!
+                        </p>
+                        <input id="inputRoomCode" type="tel" maxlength="4" placeholder="Code: 4829"
+                            class="mt-2.5 w-full text-center tracking-widest bg-indigo-950 border-2 border-emerald-400/70 rounded-xl px-3 py-2 text-lg font-extrabold text-emerald-300 placeholder-emerald-200/30 focus:outline-none">
+                    </div>
+                    <button onclick="joinLiveRoom()" class="btn-juicy w-full bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold py-3 rounded-2xl text-sm">
+                        🚀 Join Karein
+                    </button>
+                </div>
+
+                <!-- Card 3: Solo Mode -->
+                <div class="bg-gradient-to-b from-sky-400/20 to-indigo-600/20 border-2 border-sky-400 rounded-3xl p-4 flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="text-3xl mb-1">🎮</div>
+                        <h3 class="text-lg font-extrabold text-sky-300">Solo Mode</h3>
+                        <p class="text-xs text-indigo-100 mt-1">
+                            Bina internet ya akelay aik hi mobile par full game aur voice effects ke saath khelein!
+                        </p>
+                    </div>
+                    <button onclick="startSoloMode()" class="btn-juicy w-full bg-sky-500 hover:bg-sky-400 text-white font-extrabold py-3 rounded-2xl text-sm">
+                        ▶️ Solo Khelein
+                    </button>
+                </div>
+            </div>
+
+            <!-- Firebase Status Footer -->
+            <div class="mt-5 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs text-indigo-200">
+                <div id="firebaseConnectionBadge" class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span>Firebase Database Ready</span>
+                </div>
+                <button onclick="openVoiceStudioModal()" class="text-amber-300 hover:underline font-bold">
+                    🎙️ Apni Tafreeh Wali Awaaz Record / Backup Karein →
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- SCREEN 2: MULTIPLAYER LOBBY WAITING ROOM                                  -->
+    <!-- ========================================================================= -->
+    <section id="lobbyScreen" class="hidden max-w-5xl w-full mx-auto px-3 sm:px-6 py-5 flex-grow flex flex-col gap-5">
+        <div class="bg-indigo-950/80 border-4 border-amber-400 rounded-3xl p-5 sm:p-7 shadow-2xl">
+            <!-- Room Code Banner -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white/10 border-2 border-amber-300/50 rounded-2xl p-4 mb-6">
+                <div>
+                    <span class="text-xs uppercase font-bold text-amber-300 tracking-wider">Sab Bachon Ko Yeh Code Batayein:</span>
+                    <div class="flex items-center gap-3 mt-1">
+                        <span id="lobbyRoomCodeDisplay" class="text-4xl sm:text-5xl font-extrabold tracking-widest text-white bg-indigo-950 px-5 py-2 rounded-2xl border-2 border-amber-400">
+                            4829
+                        </span>
+                        <button onclick="copyRoomCode()" class="btn-juicy bg-amber-400 hover:bg-amber-300 text-indigo-950 font-extrabold px-3.5 py-2.5 rounded-xl text-xs sm:text-sm">
+                            📋 Copy Code
+                        </button>
+                    </div>
+                </div>
+                <div class="text-center sm:text-right">
+                    <div id="lobbyRolePill" class="inline-block bg-purple-600 text-white font-extrabold px-4 py-1.5 rounded-full text-xs sm:text-sm mb-1">
+                        👑 Aap Host / Banker Hain
+                    </div>
+                    <p class="text-xs text-indigo-200">Jab sab bachay join kar lein to Main Player chunein aur Start dabayein!</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left: Joined Players List -->
+                <div class="lg:col-span-6 bg-white/5 border border-white/15 rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-extrabold text-amber-300">👨‍👩‍👧‍👦 Joined Players (<span id="lobbyPlayerCount">1</span>)</h3>
+                        <span class="text-xs text-indigo-200">Live Sync</span>
+                    </div>
+                    <div id="lobbyPlayersList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                        <!-- Player cards injected here -->
+                    </div>
+                </div>
+
+                <!-- Right: Host Game Setup (Box Count & Prizes) -->
+                <div class="lg:col-span-6 bg-white/5 border border-white/15 rounded-2xl p-4 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-amber-300 mb-3">🎁 Boxes & Inaam Setup</h3>
+
+                        <!-- Box Count Selector -->
+                        <div class="flex items-center justify-between bg-indigo-900/70 p-2.5 rounded-xl mb-3">
+                            <span class="text-xs sm:text-sm font-bold">Total Boxes:</span>
+                            <div id="lobbyBoxCountGroup" class="flex gap-1.5">
+                                <button onclick="setLobbyBoxCount(8)" id="lobbyCount8" class="px-3 py-1 rounded-lg font-bold text-xs bg-white/15">8</button>
+                                <button onclick="setLobbyBoxCount(12)" id="lobbyCount12" class="px-3 py-1 rounded-lg font-bold text-xs bg-amber-400 text-indigo-950">12</button>
+                                <button onclick="setLobbyBoxCount(16)" id="lobbyCount16" class="px-3 py-1 rounded-lg font-bold text-xs bg-white/15">16</button>
+                            </div>
+                        </div>
+
+                        <!-- Quick Prize Editor -->
+                        <div id="lobbyPrizesEditor" class="space-y-2 max-h-56 overflow-y-auto pr-1 mb-3">
+                            <!-- Editable prizes -->
+                        </div>
+                    </div>
+
+                    <div id="hostStartControls">
+                        <button onclick="hostStartLiveGame()" class="btn-juicy w-full bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-lg py-3.5 rounded-2xl border-2 border-emerald-200">
+                            🚀 Start Live Game!
+                        </button>
+                    </div>
+                    <div id="guestWaitingNote" class="hidden text-center bg-amber-400/20 border border-amber-300/50 rounded-2xl p-3 text-sm font-bold text-amber-200">
+                        ⏳ Host ke game start karne ka intezar karein...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- SCREEN 3: ACTIVE GAME ARENA (MULTIPLAYER & SOLO)                          -->
+    <!-- ========================================================================= -->
+    <main id="gameScreen" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 flex-grow flex flex-col gap-4">
+
+        <!-- Live Spoken Host Commentary Banner -->
+        <div id="hostCommentaryBar" class="bg-gradient-to-r from-purple-900/95 via-indigo-900/95 to-purple-900/95 border-2 border-amber-400/80 rounded-2xl px-4 py-2.5 shadow-xl flex items-center gap-3">
+            <div class="relative shrink-0">
+                <span class="text-3xl sm:text-4xl block">🎙️</span>
+                <span id="speakingBadge" class="hidden -bottom-1 -right-1 absolute bg-amber-400 text-indigo-950 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full">
+                    ON AIR
+                </span>
+            </div>
+            <div class="flex-grow min-w-0">
+                <div class="text-[10px] sm:text-xs uppercase tracking-wider text-amber-300 font-bold flex items-center justify-between">
+                    <span>Host Ki Tafreeh Commentary</span>
+                    <span id="activeRoleTag" class="bg-white/15 px-2 py-0.5 rounded-full text-white">Role</span>
+                </div>
+                <p id="hostSubtitleText" class="text-sm sm:text-lg font-extrabold text-amber-200 leading-snug">
+                    "Khush aamdeed bachon! Khel shuru ho gaya hai!"
+                </p>
+            </div>
+        </div>
+
+        <!-- ACTION PROMPT BANNER (ROLE SPECIFIC) -->
+        <section class="bg-white/15 backdrop-blur-md border-2 border-white/25 rounded-3xl p-4 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="text-center md:text-left flex-grow">
+                <span id="roundBadge" class="inline-block bg-amber-400 text-indigo-950 font-extrabold text-xs px-3 py-1 rounded-full uppercase tracking-wider mb-1 shadow">
+                    Round 1
+                </span>
+                <h2 id="statusHeadline" class="text-xl sm:text-3xl font-extrabold text-white drop-shadow">
+                    Apna Lucky Box Chunein! 👑
+                </h2>
+                <p id="statusSubtext" class="text-indigo-100 text-xs sm:text-base mt-0.5">
+                    Main Player apna Lucky Box lock karega.
+                </p>
+
+                <!-- BIG PULSING BUTTON FOR BOX HOLDER WHEN THEIR BOX IS REQUESTED -->
+                <div id="boxHolderActionDock" class="hidden mt-3">
+                    <button id="btnOpenRequestedBox" onclick="boxHolderOpenMyBox()" class="btn-juicy bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-lg sm:text-xl px-6 py-3.5 rounded-2xl border-4 border-white animate-bounce shadow-2xl">
+                        🔓 OPEN MY BOX #1!
+                    </button>
+                </div>
+            </div>
+
+            <!-- Lucky Box Dock -->
+            <div class="flex items-center gap-3 bg-indigo-950/80 border-2 border-amber-400/70 px-4 py-2.5 rounded-2xl min-w-[220px] justify-center">
+                <div id="playerBoxSlot" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/10 border-2 border-dashed border-amber-300/60 flex items-center justify-center text-2xl font-bold text-amber-300">
+                    ?
+                </div>
+                <div>
+                    <div class="text-[11px] uppercase tracking-wider text-amber-300 font-bold" id="luckyBoxOwnerLabel">Lucky Box</div>
+                    <div id="playerBoxLabel" class="text-sm sm:text-base font-extrabold text-white">Abhi Chuna Nahi</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- HOST / BANKER LIVE CONTROL PANEL (VISIBLE ONLY TO HOST IN MULTIPLAYER) -->
+        <section id="hostBankerControlPanel" class="hidden bg-gradient-to-r from-amber-500/25 via-rose-500/20 to-amber-500/25 border-2 border-amber-400 rounded-3xl p-4 shadow-xl">
+            <div class="flex flex-col lg:flex-row items-center justify-between gap-3">
+                <div>
+                    <span class="bg-amber-400 text-indigo-950 text-xs font-extrabold px-2.5 py-0.5 rounded-full uppercase">
+                        👑 Host / Banker Control
+                    </span>
+                    <h3 class="text-lg font-extrabold text-white mt-1">
+                        Banker Ki Offer Bhejein (Sab Mobiles Par Call Jayegi!)
+                    </h3>
+                    <p class="text-xs text-indigo-200">
+                        Round khatam hone par (ya kisi bhi waqt) neeche offer likhein aur "📞 Send Banker Offer" dabayein!
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+                    <input id="inputBankerOfferText" type="text" placeholder="Maslan: 1 Dairy Milk + 1 Lays"
+                        class="flex-grow lg:w-64 bg-indigo-950 border-2 border-amber-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none">
+                    <button onclick="fillSuggestedBankerOffer()" class="btn-juicy bg-sky-500 hover:bg-sky-400 text-white font-bold px-3 py-2.5 rounded-xl text-xs">
+                        ✨ Auto Suggest
+                    </button>
+                    <button id="btnSendBankerOffer" onclick="hostSendBankerOffer()" class="btn-juicy bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold px-4 py-2.5 rounded-xl text-sm">
+                        📞 Send Banker Offer
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- MY ASSIGNED BOXES HIGHLIGHT STRIP (FOR BOX HOLDERS) -->
+        <section id="myAssignedBoxesStrip" class="hidden bg-emerald-950/70 border-2 border-emerald-400/70 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">🙋‍♂️</span>
+                <div>
+                    <div class="text-xs font-bold text-emerald-300 uppercase">Aapke Hissay Ke Boxes (Box Holder):</div>
+                    <div id="myAssignedBoxesList" class="text-sm sm:text-base font-extrabold text-white">Box #2, Box #7</div>
+                </div>
+            </div>
+            <span class="text-xs text-emerald-200 bg-emerald-500/20 px-3 py-1 rounded-full font-semibold">
+                Jab Main Player aapka box chunega to Open button chamkega!
+            </span>
+        </section>
+
+        <!-- MAIN ARENA GRID: MYSTERY BOXES + REMAINING PRIZES -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Mystery Boxes Grid -->
+            <div class="lg:col-span-8 bg-indigo-950/55 border-2 border-white/20 rounded-3xl p-4 sm:p-6 shadow-2xl">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg sm:text-xl font-extrabold text-amber-300 flex items-center gap-2">
+                        <span>📦</span> Mystery Boxes
+                    </h3>
+                    <span id="boxesLeftCounter" class="text-xs sm:text-sm bg-white/15 px-3 py-1 rounded-full font-bold">
+                        Baqi Boxes: 12
+                    </span>
+                </div>
+
+                <div id="boxesGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-3 sm:gap-4">
+                    <!-- Boxes rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- Remaining Prizes Scoreboard -->
+            <div class="lg:col-span-4 bg-indigo-950/75 border-2 border-amber-400/40 rounded-3xl p-4 sm:p-5 shadow-2xl">
+                <div class="flex items-center justify-between mb-2 border-b border-white/15 pb-2">
+                    <h3 class="text-lg font-extrabold text-amber-300 flex items-center gap-2">
+                        <span>🏆</span> Boxes Mein Kya Hai?
+                    </h3>
+                    <span class="text-xs text-indigo-200">Live Board</span>
+                </div>
+                <div id="prizesBoard" class="grid grid-cols-2 lg:grid-cols-1 gap-2 mt-3">
+                    <!-- Prizes injected dynamically -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL 1: BOX REVEAL POPUP (SYNCED ACROSS ALL DEVICES)                     -->
+    <!-- ========================================================================= -->
+    <div id="revealModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div id="revealCard" class="bg-gradient-to-b from-amber-300 to-amber-500 text-indigo-950 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl border-4 border-white animate-pop">
+            <div id="revealBoxNumber" class="inline-block bg-indigo-950 text-amber-300 font-extrabold px-4 py-1 rounded-full text-sm mb-3">
+                Box #1 Khul Gaya!
+            </div>
+            <div id="revealEmoji" class="text-7xl sm:text-8xl my-3 drop-shadow-md animate-bounce">🍫</div>
+            <h3 id="revealPrizeName" class="text-2xl sm:text-3xl font-extrabold mb-2">Dairy Milk</h3>
+            <p id="revealSubtext" class="text-indigo-900 font-bold text-sm sm:text-base mb-5">
+                Yeh inaam ab game se bahar ho gaya hai!
+            </p>
+            <button id="btnCloseReveal" onclick="acknowledgeRevealModal()" class="btn-juicy w-full bg-indigo-950 hover:bg-indigo-900 text-white font-extrabold text-lg py-3.5 rounded-2xl">
+                Aagay Barhein 👉
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL 2: BANKER CALL MODAL (SYNCED TO ALL DEVICES)                        -->
+    <!-- ========================================================================= -->
+    <div id="bankerModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+        <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-purple-950 border-4 border-amber-400 rounded-3xl max-w-lg w-full p-6 sm:p-8 text-center shadow-2xl animate-pop">
+            <div class="flex justify-center items-center gap-3 mb-2">
+                <span class="text-5xl animate-ring">📞</span>
+                <div class="w-20 h-20 rounded-full bg-amber-400 border-4 border-white flex items-center justify-center text-5xl shadow-lg">🤵</div>
+                <span class="text-5xl animate-ring">💰</span>
+            </div>
+
+            <span class="inline-block bg-rose-500 text-white text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-full mb-2 animate-pulse">
+                Tring-Tring! Banker Ki Call!
+            </span>
+
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-amber-300 mb-2">
+                Banker Ki Special Offer!
+            </h3>
+            <p class="text-indigo-200 text-xs sm:text-base mb-4">
+                "Apna Lucky Box mujhe de do, aur abhi ke abhi yeh pakka inaam le jao!"
+            </p>
+
+            <div class="bg-white/10 border-2 border-amber-400/80 rounded-2xl p-4 mb-6 shadow-inner">
+                <div class="text-xs uppercase tracking-wider text-amber-300 font-bold mb-1">Banker Ki Offer:</div>
+                <div id="bankerOfferDisplay" class="text-2xl sm:text-3xl font-extrabold text-white">
+                    🎁 1 Dairy Milk + 1 Lays
+                </div>
+            </div>
+
+            <!-- Decision Buttons (Active only for Main Player or Solo) -->
+            <div id="bankerDecisionButtons" class="grid grid-cols-2 gap-4">
+                <button onclick="makeDealDecision(true)" class="btn-juicy bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-xl py-4 rounded-2xl border-2 border-emerald-200">
+                    🤝 DEAL!
+                    <span class="block text-xs font-normal opacity-90">Offer Manzoor</span>
+                </button>
+                <button onclick="makeDealDecision(false)" class="btn-juicy bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xl py-4 rounded-2xl border-2 border-rose-200">
+                    🙅 NO DEAL!
+                    <span class="block text-xs font-normal opacity-90">Khel Jari Rakhein</span>
+                </button>
+            </div>
+
+            <div id="bankerSpectatorWait" class="hidden bg-amber-400/20 border border-amber-300/50 rounded-2xl p-3 text-sm font-bold text-amber-200">
+                ⏳ Main Player (<span id="bankerDecisionMakerName">Player</span>) ke faisle ka intezar karein...
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL 3: FINAL SHOWDOWN (SWAP OR KEEP LUCKY BOX)                          -->
+    <!-- ========================================================================= -->
+    <div id="finalShowdownModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+        <div class="bg-gradient-to-b from-indigo-900 to-purple-950 border-4 border-amber-400 rounded-3xl max-w-lg w-full p-6 sm:p-8 text-center shadow-2xl animate-pop">
+            <div class="text-6xl mb-2 animate-bounce">⚡</div>
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-amber-300 mb-2">
+                Aakhri Faisla! (Final Showdown)
+            </h3>
+            <p class="text-indigo-100 text-sm mb-6">
+                Sirf 2 boxes bache hain! Apna <strong>Lucky Box</strong> kholna hai ya doosre box se <strong>Swap</strong> karna hai?
+            </p>
+
+            <div id="finalShowdownButtons" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <button onclick="resolveFinalChoice(false)" class="btn-juicy bg-amber-400 hover:bg-amber-300 text-indigo-950 font-extrabold text-lg py-4 px-3 rounded-2xl border-2 border-white">
+                    👑 Apna Box Kholein
+                    <span id="keepBoxNumLabel" class="block text-xs font-bold mt-1">Box #1</span>
+                </button>
+                <button onclick="resolveFinalChoice(true)" class="btn-juicy bg-sky-500 hover:bg-sky-400 text-white font-extrabold text-lg py-4 px-3 rounded-2xl border-2 border-white">
+                    🔄 Box Swap Karein
+                    <span id="swapBoxNumLabel" class="block text-xs font-bold mt-1">Box #2</span>
+                </button>
+            </div>
+
+            <div id="finalShowdownWait" class="hidden bg-amber-400/20 border border-amber-300/50 rounded-2xl p-3 text-sm font-bold text-amber-200">
+                ⏳ Main Player ke aakhri faisle ka intezar karein...
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL 4: GRAND VICTORY / RESULT MODAL                                     -->
+    <!-- ========================================================================= -->
+    <div id="victoryModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+        <div class="bg-gradient-to-b from-amber-300 via-yellow-400 to-orange-400 text-indigo-950 border-4 border-white rounded-3xl max-w-lg w-full p-6 sm:p-8 text-center shadow-2xl animate-pop">
+            <div id="victoryTopEmojis" class="text-6xl mb-2 animate-bounce">🎉🏆🎉</div>
+            <h2 id="victoryTitle" class="text-3xl font-extrabold mb-1">Mubarak Ho!</h2>
+            <p id="victorySubtitle" class="text-indigo-900 font-bold text-base mb-4">Jeeta Gaya Inaam:</p>
+
+            <div class="bg-white/95 rounded-3xl p-5 mb-4 shadow-lg border-2 border-indigo-950/20">
+                <div id="wonEmoji" class="text-6xl sm:text-7xl mb-2">🍫</div>
+                <div id="wonPrizeName" class="text-2xl sm:text-3xl font-extrabold text-indigo-950">Dairy Milk</div>
+            </div>
+
+            <div id="otherBoxRevealNote" class="text-xs sm:text-sm font-extrabold text-indigo-950 bg-white/60 border-2 border-indigo-950/20 rounded-2xl py-3 px-4 mb-5"></div>
+
+            <button onclick="playAgainFromVictory()" class="btn-juicy w-full bg-indigo-950 hover:bg-indigo-900 text-amber-300 font-extrabold text-lg py-4 rounded-2xl shadow-lg">
+                🔄 Nayi Game / Lobby Par Jayein
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL 5: PERMANENT VOICE STUDIO (INDEXEDDB + EXPORT/IMPORT PACK)          -->
+    <!-- ========================================================================= -->
+    <div id="voiceStudioModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+        <div class="bg-indigo-950 border-4 border-amber-400 rounded-3xl max-w-2xl w-full p-4 sm:p-6 text-white shadow-2xl flex flex-col max-h-[92vh]">
+            <div class="flex items-center justify-between border-b border-white/20 pb-3 mb-3">
+                <div>
+                    <h3 class="text-xl sm:text-2xl font-extrabold text-amber-300 flex items-center gap-2">
+                        <span>🎙️</span> Permanent Voice Studio
+                    </h3>
+                    <p class="text-xs text-indigo-200">
+                        Recordings permanent <strong>IndexedDB</strong> mein save hoti hain — refresh karne par kabhi delete nahi hongi!
+                    </p>
+                </div>
+                <button onclick="closeVoiceStudioModal()" class="bg-white/10 hover:bg-white/20 text-white w-9 h-9 rounded-full font-bold">✕</button>
+            </div>
+
+            <!-- Export / Import Voice Pack Bar -->
+            <div class="bg-emerald-950/70 border border-emerald-400/50 rounded-2xl p-3 mb-3 flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs text-emerald-200 font-semibold">
+                    📦 Doosre phone par awaazein bhejne ke liye Export/Import karein:
+                </span>
+                <div class="flex gap-2">
+                    <button onclick="exportVoicePack()" class="btn-juicy bg-emerald-500 hover:bg-emerald-400 text-white font-bold px-3 py-1.5 rounded-xl text-xs">
+                        💾 Export Voice Pack (.json)
+                    </button>
+                    <label class="btn-juicy bg-sky-500 hover:bg-sky-400 text-white font-bold px-3 py-1.5 rounded-xl text-xs cursor-pointer">
+                        📂 Import Voice Pack (.json)
+                        <input type="file" accept=".json,application/json" onchange="importVoicePack(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+
+            <div id="micStatusBanner" class="bg-sky-500/20 border border-sky-400/50 rounded-2xl p-2.5 text-xs text-sky-100 mb-3">
+                💡 <strong>Tip:</strong> "🔴 Record" dabao, full energy mein dialogue bolo, aur "⏹ Stop" dabao!
+            </div>
+
+            <!-- 6 Voice Slots Container -->
+            <div id="voiceSlotsContainer" class="overflow-y-auto pr-1 space-y-2.5 flex-grow mb-3"></div>
+
+            <div class="flex justify-end pt-2 border-t border-white/15">
+                <button onclick="closeVoiceStudioModal()" class="btn-juicy bg-amber-400 hover:bg-amber-300 text-indigo-950 font-extrabold px-5 py-2.5 rounded-xl text-sm">
+                    ✅ Done
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL 6: FIREBASE SETUP MODAL                                             -->
+    <!-- ========================================================================= -->
+    <div id="firebaseModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+        <div class="bg-indigo-950 border-4 border-purple-400 rounded-3xl max-w-lg w-full p-5 sm:p-6 text-white shadow-2xl">
+            <div class="flex items-center justify-between border-b border-white/15 pb-3 mb-4">
+                <h3 class="text-xl font-extrabold text-amber-300">⚙️ Firebase Database Config</h3>
+                <button onclick="closeFirebaseConfigModal()" class="bg-white/10 w-8 h-8 rounded-full font-bold">✕</button>
+            </div>
+
+            <div class="space-y-3 text-xs sm:text-sm">
+                <div>
+                    <label class="block font-bold text-indigo-200 mb-1">Database URL:</label>
+                    <input id="fbInputDbUrl" type="text" class="w-full bg-indigo-900 border border-white/25 rounded-xl px-3 py-2 text-white">
+                </div>
+                <div>
+                    <label class="block font-bold text-indigo-200 mb-1">API Key:</label>
+                    <input id="fbInputApiKey" type="text" class="w-full bg-indigo-900 border border-white/25 rounded-xl px-3 py-2 text-white">
+                </div>
+                <div>
+                    <label class="block font-bold text-indigo-200 mb-1">Project ID:</label>
+                    <input id="fbInputProjectId" type="text" class="w-full bg-indigo-900 border border-white/25 rounded-xl px-3 py-2 text-white">
+                </div>
+                <div>
+                    <label class="block font-bold text-indigo-200 mb-1">App ID:</label>
+                    <input id="fbInputAppId" type="text" class="w-full bg-indigo-900 border border-white/25 rounded-xl px-3 py-2 text-white">
+                </div>
+            </div>
+
+            <div class="flex justify-between gap-2 mt-5 pt-3 border-t border-white/15">
+                <button onclick="resetFirebaseConfig()" class="bg-white/15 hover:bg-white/25 px-3 py-2 rounded-xl text-xs font-bold">
+                    ↺ Reset Default
+                </button>
+                <button onclick="saveFirebaseConfig()" class="btn-juicy bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold px-5 py-2 rounded-xl text-sm">
+                    ✅ Save Config
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL 7: CUSTOM TOAST / ALERT & CONFIRM DIALOG (NO NATIVE ALERT)          -->
+    <!-- ========================================================================= -->
+    <div id="customDialogModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-indigo-950 border-4 border-amber-400 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl animate-pop">
+            <div id="dialogIcon" class="text-5xl mb-2">💬</div>
+            <h3 id="dialogTitle" class="text-xl font-extrabold text-amber-300 mb-2">Notice</h3>
+            <p id="dialogMessage" class="text-indigo-100 text-sm mb-5">Message</p>
+            <div id="dialogButtons" class="flex justify-center gap-3"></div>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. FIREBASE REALTIME DATABASE INITIALIZATION
+           ========================================================================== */
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyDummyKeyForTestMode",
+            authDomain: "bachon-49742.firebaseapp.com",
+            databaseURL: "https://bachon-49742-default-rtdb.firebaseio.com",
+            projectId: "bachon-49742",
+            storageBucket: "bachon-49742.firebasestorage.app",
+            messagingSenderId: "463253473499",
+            appId: "1:463253473499:web:bachonapp"
+        };
+
+        let db = null;
+        let firebaseReady = false;
+
+        function getActiveFirebaseConfig() {
+            try {
+                const saved = localStorage.getItem("bachonFirebaseConfig_v1");
+                if (saved) return { ...DEFAULT_FIREBASE_CONFIG, ...JSON.parse(saved) };
+            } catch (e) {}
+            return { ...DEFAULT_FIREBASE_CONFIG };
+        }
+
+        function initFirebase() {
+            try {
+                const cfg = getActiveFirebaseConfig();
+                if (firebase.apps && firebase.apps.length > 0) {
+                    firebase.apps.forEach(app => {
+                        try { app.delete(); } catch (e) {}
+                    });
+                }
+                firebase.initializeApp(cfg);
+                db = firebase.database();
+                firebaseReady = true;
+                const badge = document.getElementById("firebaseConnectionBadge");
+                if (badge) {
+                    badge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span><span>Connected: <strong>${cfg.projectId}</strong></span>`;
+                }
+            } catch (err) {
+                console.warn("Firebase init issue:", err);
+                firebaseReady = false;
+                const badge = document.getElementById("firebaseConnectionBadge");
+                if (badge) {
+                    badge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span><span>Offline / Check Firebase Setup</span>`;
+                }
+            }
+        }
+
+        function openFirebaseConfigModal() {
+            const cfg = getActiveFirebaseConfig();
+            document.getElementById("fbInputDbUrl").value = cfg.databaseURL || "";
+            document.getElementById("fbInputApiKey").value = cfg.apiKey || "";
+            document.getElementById("fbInputProjectId").value = cfg.projectId || "";
+            document.getElementById("fbInputAppId").value = cfg.appId || "";
+            showModal("firebaseModal");
+        }
+
+        function closeFirebaseConfigModal() {
+            hideModal("firebaseModal");
+        }
+
+        function saveFirebaseConfig() {
+            const updated = {
+                databaseURL: document.getElementById("fbInputDbUrl").value.trim() || DEFAULT_FIREBASE_CONFIG.databaseURL,
+                apiKey: document.getElementById("fbInputApiKey").value.trim() || DEFAULT_FIREBASE_CONFIG.apiKey,
+                projectId: document.getElementById("fbInputProjectId").value.trim() || DEFAULT_FIREBASE_CONFIG.projectId,
+                appId: document.getElementById("fbInputAppId").value.trim() || DEFAULT_FIREBASE_CONFIG.appId
+            };
+            localStorage.setItem("bachonFirebaseConfig_v1", JSON.stringify(updated));
+            initFirebase();
+            closeFirebaseConfigModal();
+            showNotice("✅", "Firebase Updated", "Firebase settings save ho gayi hain!");
+        }
+
+        function resetFirebaseConfig() {
+            localStorage.removeItem("bachonFirebaseConfig_v1");
+            initFirebase();
+            openFirebaseConfigModal();
+        }
+
+        /* ==========================================================================
+           2. PERMANENT VOICE STUDIO (INDEXEDDB + EXPORT/IMPORT JSON)
+           ========================================================================== */
+        const VOICE_SLOTS = [
+            {
+                key: "empty",
+                title: "1. Khali Box Khulne Par",
+                emoji: "💨",
+                caption: "Hahahaha! Khali box! Is mein to sirf hawa nikli, bach gaye guru!"
+            },
+            {
+                key: "small",
+                title: "2. Chhota Inaam / Papad Par",
+                emoji: "🥨",
+                caption: "Arre wah! Papad ya chhota inaam nikal aaya, thora namkeen bhi ho jaye!"
+            },
+            {
+                key: "big",
+                title: "3. Bada Inaam Khulne Par",
+                emoji: "🍫",
+                caption: "Oye hoye! Bada inaam nikal gaya, ab to moqa haath se gaya!"
+            },
+            {
+                key: "deal",
+                title: "4. Deal Lene Par (Mubarakbaad)",
+                emoji: "🤝",
+                caption: "Mubarak ho! Zabardast faisla! Aap ne Banker ki deal pakki kar li!"
+            },
+            {
+                key: "nodeal",
+                title: "5. No Deal Karne Par",
+                emoji: "🔥",
+                caption: "Himmat ho to aisi! No Deal! Ab dekhte hain aage kya hota hai!"
+            },
+            {
+                key: "lucky",
+                title: "6. Lucky Box Khulne Par",
+                emoji: "👑",
+                caption: "Ab khulta hai aapka apna Lucky Box... Dekhte hain is mein kya chhupa tha... O teri!"
+            }
+        ];
+
+        const IDB_NAME = "BachonVoiceStudioDB";
+        const IDB_STORE = "voiceClips";
+        let voiceClipsMap = {}; // { empty: "data:audio/...", ... }
+        let activeRecorder = null;
+        let activeRecKey = null;
+        let activeAudio = null;
+        let recTimer = null;
+
+        function openVoiceDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open(IDB_NAME, 1);
+                req.onupgradeneeded = (e) => {
+                    const idb = e.target.result;
+                    if (!idb.objectStoreNames.contains(IDB_STORE)) {
+                        idb.createObjectStore(IDB_STORE);
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function loadAllVoicesFromIDB() {
+            try {
+                const idb = await openVoiceDB();
+                const tx = idb.transaction(IDB_STORE, "readonly");
+                const store = tx.objectStore(IDB_STORE);
+                for (const slot of VOICE_SLOTS) {
+                    const val = await new Promise((res) => {
+                        const r = store.get(slot.key);
+                        r.onsuccess = () => res(r.result);
+                        r.onerror = () => res(null);
+                    });
+                    if (val) voiceClipsMap[slot.key] = val;
+                }
+            } catch (e) {
+                console.warn("IndexedDB load error:", e);
+            }
+        }
+
+        async function saveVoiceToIDB(key, dataUrl) {
+            voiceClipsMap[key] = dataUrl;
+            try {
+                const idb = await openVoiceDB();
+                const tx = idb.transaction(IDB_STORE, "readwrite");
+                tx.objectStore(IDB_STORE).put(dataUrl, key);
+            } catch (e) {
+                console.warn("IndexedDB save error:", e);
+            }
+        }
+
+        async function deleteVoiceFromIDB(key) {
+            delete voiceClipsMap[key];
+            try {
+                const idb = await openVoiceDB();
+                const tx = idb.transaction(IDB_STORE, "readwrite");
+                tx.objectStore(IDB_STORE).delete(key);
+            } catch (e) {}
+            renderVoiceStudioSlots();
+            setMicBanner("🗑️ Recording delete ho gayi.");
+        }
+
+        function setMicBanner(msg, isErr = false) {
+            const el = document.getElementById("micStatusBanner");
+            if (!el) return;
+            el.className = isErr
+                ? "bg-rose-500/25 border border-rose-400/70 rounded-2xl p-2.5 text-xs text-rose-100 mb-3"
+                : "bg-sky-500/20 border border-sky-400/50 rounded-2xl p-2.5 text-xs text-sky-100 mb-3";
+            el.innerHTML = msg;
+        }
+
+        async function toggleRecordVoice(key) {
+            if (activeRecorder && activeRecKey === key) {
+                activeRecorder.stop();
+                return;
+            }
+            if (activeRecorder) {
+                activeRecorder.stop();
+            }
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                setMicBanner("⚠️ Browser mic recording support nahi karta (HTTPS ya Chrome/Safari istemal karein).", true);
+                return;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const chunks = [];
+                let opts = {};
+                if (typeof MediaRecorder !== "undefined") {
+                    if (MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) {
+                        opts = { mimeType: "audio/webm;codecs=opus", audioBitsPerSecond: 32000 };
+                    } else if (MediaRecorder.isTypeSupported("audio/mp4")) {
+                        opts = { mimeType: "audio/mp4", audioBitsPerSecond: 32000 };
+                    }
+                }
+                const recorder = new MediaRecorder(stream, opts);
+                activeRecorder = recorder;
+                activeRecKey = key;
+
+                recorder.ondataavailable = (e) => {
+                    if (e.data && e.data.size > 0) chunks.push(e.data);
+                };
+
+                recorder.onstop = () => {
+                    stream.getTracks().forEach(t => t.stop());
+                    clearTimeout(recTimer);
+                    const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+                    const reader = new FileReader();
+                    reader.onloadend = async () => {
+                        await saveVoiceToIDB(key, reader.result);
+                        activeRecorder = null;
+                        activeRecKey = null;
+                        renderVoiceStudioSlots();
+                        setMicBanner("✅ Permanent IndexedDB mein save ho gayi! Refresh par bhi nahi jayegi!");
+                        playVoiceClip(key);
+                    };
+                    reader.readAsDataURL(blob);
+                };
+
+                recorder.start();
+                renderVoiceStudioSlots();
+                setMicBanner("🔴 <strong>Recording...</strong> Apni tafreeh wali awaaz bolein aur ⏹ Stop dabayein!");
+                recTimer = setTimeout(() => {
+                    if (activeRecorder && activeRecKey === key) activeRecorder.stop();
+                }, 8000);
+            } catch (e) {
+                activeRecorder = null;
+                activeRecKey = null;
+                renderVoiceStudioSlots();
+                setMicBanner("⚠️ Mic permission allow karein!", true);
+            }
+        }
+
+        function playVoiceClip(key) {
+            if (!soundEnabled) return false;
+            const dataUrl = voiceClipsMap[key];
+            if (!dataUrl) return false;
+            try {
+                if (activeAudio) {
+                    activeAudio.pause();
+                    activeAudio = null;
+                }
+                const audio = new Audio(dataUrl);
+                activeAudio = audio;
+                setSpeakingIndicator(true);
+                audio.onended = () => setSpeakingIndicator(false);
+                audio.onerror = () => setSpeakingIndicator(false);
+                audio.play().catch(() => setSpeakingIndicator(false));
+                return true;
+            } catch (e) {
+                setSpeakingIndicator(false);
+                return false;
+            }
+        }
+
+        function exportVoicePack() {
+            const keys = Object.keys(voiceClipsMap);
+            if (keys.length === 0) {
+                setMicBanner("⚠️ Pehle kam az kam aik awaaz record karein phir Export karein!", true);
+                return;
+            }
+            const payload = {
+                app: "BachonKaSurpriseBoxVoicePack",
+                exportedAt: new Date().toISOString(),
+                clips: voiceClipsMap
+            };
+            const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "bachon_voice_pack.json";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            setMicBanner("💾 Voice Pack (.json) download ho gayi! Ab aap kisi bhi phone par Import kar sakte hain.");
+        }
+
+        function importVoicePack(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const clips = parsed.clips || parsed;
+                    let count = 0;
+                    for (const slot of VOICE_SLOTS) {
+                        if (clips[slot.key] && typeof clips[slot.key] === "string") {
+                            await saveVoiceToIDB(slot.key, clips[slot.key]);
+                            count++;
+                        }
+                    }
+                    renderVoiceStudioSlots();
+                    setMicBanner(`✅ ${count} awaazein permanent database mein import ho gayi hain!`);
+                } catch (err) {
+                    setMicBanner("⚠️ Invalid Voice Pack JSON file!", true);
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = "";
+        }
+
+        function renderVoiceStudioSlots() {
+            const container = document.getElementById("voiceSlotsContainer");
+            if (!container) return;
+            container.innerHTML = "";
+            VOICE_SLOTS.forEach(slot => {
+                const hasClip = Boolean(voiceClipsMap[slot.key]);
+                const isRec = activeRecKey === slot.key;
+                const div = document.createElement("div");
+                div.className = `rounded-2xl p-3 border ${hasClip ? "bg-emerald-950/50 border-emerald-400/50" : "bg-white/10 border-white/15"} flex flex-col gap-2`;
+                div.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl">${slot.emoji}</span>
+                            <div>
+                                <div class="text-xs sm:text-sm font-extrabold text-amber-300">${slot.title}</div>
+                                <div class="text-[11px] text-indigo-200 italic">"${slot.caption}"</div>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${hasClip ? "bg-emerald-400 text-indigo-950" : "bg-white/10 text-indigo-200"}">
+                            ${isRec ? "🔴 Recording..." : (hasClip ? "✅ Saved in DB" : "Empty")}
+                        </span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="toggleRecordVoice('${slot.key}')" class="btn-juicy ${isRec ? "bg-rose-600 recording-active" : "bg-rose-500 hover:bg-rose-400"} text-white font-bold px-3 py-1.5 rounded-xl text-xs">
+                            ${isRec ? "⏹ Stop" : "🔴 Record"}
+                        </button>
+                        <button onclick="playVoiceClip('${slot.key}')" ${hasClip ? "" : "disabled"} class="btn-juicy ${hasClip ? "bg-emerald-500 hover:bg-emerald-400 text-white" : "bg-white/10 text-white/30 cursor-not-allowed"} font-bold px-3 py-1.5 rounded-xl text-xs">
+                            ▶️ Preview
+                        </button>
+                        ${hasClip ? `<button onclick="deleteVoiceFromIDB('${slot.key}')" class="bg-white/10 hover:bg-rose-500/40 text-rose-200 font-bold px-2.5 py-1.5 rounded-xl text-xs">🗑️ Delete</button>` : ""}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function openVoiceStudioModal() {
+            renderVoiceStudioSlots();
+            showModal("voiceStudioModal");
+        }
+
+        function closeVoiceStudioModal() {
+            if (activeRecorder) activeRecorder.stop();
+            hideModal("voiceStudioModal");
+        }
+
+        /* ==========================================================================
+           3. WEB AUDIO API SYNTHESIZER SOUND EFFECTS
+           ========================================================================== */
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function unlockAudioOnGesture() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === "suspended") {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById("soundIcon").textContent = soundEnabled ? "🔊" : "🔇";
+            document.getElementById("soundLabel").textContent = soundEnabled ? "Sound On" : "Muted";
+            if (!soundEnabled && activeAudio) activeAudio.pause();
+        }
+
+        function setSpeakingIndicator(on) {
+            const bar = document.getElementById("hostCommentaryBar");
+            const badge = document.getElementById("speakingBadge");
+            if (bar) bar.classList.toggle("host-speaking", on);
+            if (badge) badge.classList.toggle("hidden", !on);
+        }
+
+        function triggerCommentaryAndVoice(captionText, voiceSlotKey) {
+            const sub = document.getElementById("hostSubtitleText");
+            if (sub && captionText) sub.textContent = `"${captionText}"`;
+            if (!soundEnabled) return;
+
+            if (voiceSlotKey && voiceClipsMap[voiceSlotKey]) {
+                playVoiceClip(voiceSlotKey);
+            } else if ("speechSynthesis" in window && captionText) {
+                try {
+                    window.speechSynthesis.cancel();
+                    const u = new SpeechSynthesisUtterance(captionText.replace(/[\u{1F300}-\u{1FAFF}]/gu, ""));
+                    u.lang = "hi-IN";
+                    u.rate = 1.05;
+                    u.pitch = 1.15;
+                    setSpeakingIndicator(true);
+                    u.onend = () => setSpeakingIndicator(false);
+                    u.onerror = () => setSpeakingIndicator(false);
+                    window.speechSynthesis.speak(u);
+                } catch (e) {}
+            }
+        }
+
+        function playSoundEffect(type) {
+            if (!soundEnabled) return;
+            try {
+                unlockAudioOnGesture();
+                const now = audioCtx.currentTime;
+
+                if (type === "drumroll") {
+                    for (let i = 0; i < 16; i++) {
+                        const t = now + i * 0.068;
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = "triangle";
+                        const f = 135 + i * 14;
+                        osc.frequency.setValueAtTime(f, t);
+                        osc.frequency.exponentialRampToValueAtTime(f * 0.55, t + 0.055);
+                        gain.gain.setValueAtTime(0.14 + i * 0.01, t);
+                        gain.gain.exponentialRampToValueAtTime(0.005, t + 0.06);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(t);
+                        osc.stop(t + 0.062);
+                    }
+                } else if (type === "lucky") {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = "sine";
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+                        gain.gain.setValueAtTime(0.22, now + idx * 0.07);
+                        gain.gain.exponentialRampToValueAtTime(0.008, now + idx * 0.07 + 0.35);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + idx * 0.07);
+                        osc.stop(now + idx * 0.07 + 0.36);
+                    });
+                } else if (type === "womp") {
+                    const notes = [
+                        { start: 0.05, dur: 0.22, f1: 311.13, f2: 293.66 },
+                        { start: 0.30, dur: 0.22, f1: 293.66, f2: 277.18 },
+                        { start: 0.56, dur: 0.65, f1: 277.18, f2: 146.83 }
+                    ];
+                    notes.forEach(w => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = "sawtooth";
+                        osc.frequency.setValueAtTime(w.f1, now + w.start);
+                        osc.frequency.linearRampToValueAtTime(w.f2, now + w.start + w.dur);
+                        gain.gain.setValueAtTime(0.2, now + w.start);
+                        gain.gain.exponentialRampToValueAtTime(0.008, now + w.start + w.dur);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + w.start);
+                        osc.stop(now + w.start + w.dur + 0.02);
+                    });
+                } else if (type === "snack") {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = "triangle";
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(1046.5, now + 0.14);
+                    gain.gain.setValueAtTime(0.24, now);
+                    gain.gain.exponentialRampToValueAtTime(0.008, now + 0.4);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.42);
+                } else if (type === "bigloss") {
+                    [440, 392, 349.23, 293.66].forEach((freq, i) => {
+                        const t = now + i * 0.15;
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = "sawtooth";
+                        osc.frequency.setValueAtTime(freq, t);
+                        gain.gain.setValueAtTime(0.18, t);
+                        gain.gain.exponentialRampToValueAtTime(0.008, t + 0.24);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(t);
+                        osc.stop(t + 0.25);
+                    });
+                } else if (type === "ring") {
+                    for (let g = 0; g < 2; g++) {
+                        for (let p = 0; p < 6; p++) {
+                            const t = now + g * 0.55 + p * 0.06;
+                            const osc = audioCtx.createOscillator();
+                            const gain = audioCtx.createGain();
+                            osc.type = "square";
+                            osc.frequency.setValueAtTime(p % 2 === 0 ? 960 : 1220, t);
+                            gain.gain.setValueAtTime(0.13, t);
+                            gain.gain.exponentialRampToValueAtTime(0.01, t + 0.05);
+                            osc.connect(gain);
+                            gain.connect(audioCtx.destination);
+                            osc.start(t);
+                            osc.stop(t + 0.055);
+                        }
+                    }
+                } else if (type === "nodeal") {
+                    [
+                        { t: 0.0, dur: 0.18, freqs: [220, 261.63] },
+                        { t: 0.22, dur: 0.18, freqs: [207.65, 246.94] },
+                        { t: 0.45, dur: 0.7, freqs: [146.83, 220, 277.18] }
+                    ].forEach(h => {
+                        h.freqs.forEach(f => {
+                            const osc = audioCtx.createOscillator();
+                            const gain = audioCtx.createGain();
+                            osc.type = "sawtooth";
+                            osc.frequency.setValueAtTime(f, now + h.t);
+                            gain.gain.setValueAtTime(0.12, now + h.t);
+                            gain.gain.exponentialRampToValueAtTime(0.005, now + h.t + h.dur);
+                            osc.connect(gain);
+                            gain.connect(audioCtx.destination);
+                            osc.start(now + h.t);
+                            osc.stop(now + h.t + h.dur + 0.02);
+                        });
+                    });
+                } else if (type === "win") {
+                    const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+                    const times = [0, 0.12, 0.24, 0.36, 0.54, 0.68];
+                    notes.forEach((freq, i) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = "triangle";
+                        osc.frequency.setValueAtTime(freq, now + times[i]);
+                        gain.gain.setValueAtTime(0.28, now + times[i]);
+                        gain.gain.exponentialRampToValueAtTime(0.008, now + times[i] + 0.45);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + times[i]);
+                        osc.stop(now + times[i] + 0.46);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        /* ==========================================================================
+           4. DEFAULT PRIZES & COLORS
+           ========================================================================== */
+        const DEFAULT_PRIZES = [
+            { name: "Bada Dairy Milk Silk", emoji: "🍫", tier: 4, isEmpty: false },
+            { name: "100 Rupees Eidi!", emoji: "💵", tier: 4, isEmpty: false },
+            { name: "Kinder Joy", emoji: "🥚", tier: 3, isEmpty: false },
+            { name: "Dairy Milk Chocolate", emoji: "🍬", tier: 3, isEmpty: false },
+            { name: "Lays / Kurkure Packet", emoji: "🥔", tier: 2, isEmpty: false },
+            { name: "Juice Box", emoji: "🧃", tier: 2, isEmpty: false },
+            { name: "Papad / Slanty", emoji: "🥨", tier: 2, isEmpty: false },
+            { name: "Pencil & Sticker Set", emoji: "✏️", tier: 2, isEmpty: false },
+            { name: "Toffee / Lollipop", emoji: "🍭", tier: 1, isEmpty: false },
+            { name: "Bubble Gum", emoji: "🫧", tier: 1, isEmpty: false },
+            { name: "Aik Aur Try (Bonus)", emoji: "🔄", tier: 1, isEmpty: false },
+            { name: "Khali Box (Kuch Nahi!)", emoji: "😅", tier: 0, isEmpty: true },
+            { name: "Cupcake / Brownie", emoji: "🧁", tier: 3, isEmpty: false },
+            { name: "Biscuit Pack", emoji: "🍪", tier: 2, isEmpty: false },
+            { name: "50 Rupees Eidi!", emoji: "💸", tier: 3, isEmpty: false },
+            { name: "Oho! Sirf Hawa!", emoji: "💨", tier: 0, isEmpty: true }
+        ];
+
+        const BOX_COLORS = [
+            "from-rose-500 to-red-600 border-rose-300",
+            "from-amber-400 to-orange-500 border-amber-200",
+            "from-emerald-400 to-teal-600 border-emerald-200",
+            "from-sky-400 to-blue-600 border-sky-200",
+            "from-purple-500 to-indigo-600 border-purple-300",
+            "from-pink-500 to-fuchsia-600 border-pink-300"
+        ];
+
+        /* ==========================================================================
+           5. SESSION & MULTIPLAYER / SOLO STATE MANAGEMENT
+           ========================================================================== */
+        let localSession = {
+            mode: "NONE", // "MULTIPLAYER" | "SOLO"
+            playerId: "p_" + Math.random().toString(36).substring(2, 9),
+            playerName: "",
+            roomCode: null,
+            isHost: false
+        };
+
+        let roomRef = null;
+        let currentRoomState = null;
+        let lastProcessedEventId = null;
+
+        // Lobby host setup cache
+        let lobbyBoxCount = 12;
+        let lobbyPrizes = DEFAULT_PRIZES.slice(0, 16).map(p => ({ ...p }));
+
+        function getQuotaForRemaining(rem) {
+            if (rem >= 9) return 3;
+            if (rem >= 5) return 2;
+            return 1;
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        /* ==========================================================================
+           6. LOBBY: CREATE ROOM, JOIN ROOM, AND SOLO MODE
+           ========================================================================== */
+        function getValidatedPlayerName(fallback) {
+            const val = document.getElementById("inputPlayerName").value.trim();
+            if (!val) {
+                document.getElementById("inputPlayerName").value = fallback;
+                return fallback;
+            }
+            return val;
+        }
+
+        async function createLiveRoom() {
+            if (!firebaseReady || !db) {
+                showNotice("⚠️", "Firebase Offline", "Pehle upar ⚙️ icon daba kar Firebase config check karein.");
+                return;
+            }
+            const name = getValidatedPlayerName("Host Papa");
+            const code = String(Math.floor(1000 + Math.random() * 9000));
+
+            localSession.mode = "MULTIPLAYER";
+            localSession.playerName = name;
+            localSession.roomCode = code;
+            localSession.isHost = true;
+
+            const initialRoom = {
+                roomCode: code,
+                status: "LOBBY",
+                hostId: localSession.playerId,
+                mainPlayerId: localSession.playerId,
+                boxCount: lobbyBoxCount,
+                configuredPrizes: lobbyPrizes.slice(0, lobbyBoxCount),
+                players: {
+                    [localSession.playerId]: {
+                        id: localSession.playerId,
+                        name: name,
+                        isHost: true,
+                        joinedAt: Date.now()
+                    }
+                },
+                createdAt: Date.now()
+            };
+
+            try {
+                await db.ref(`rooms/${code}`).set(initialRoom);
+                subscribeToRoom(code);
+            } catch (e) {
+                showNotice("❌", "Room Error", "Firebase Realtime Database write fail ho gaya. Test Mode rules check karein.");
+            }
+        }
+
+        async function joinLiveRoom() {
+            if (!firebaseReady || !db) {
+                showNotice("⚠️", "Firebase Offline", "Firebase connect nahi ho saka.");
+                return;
+            }
+            const name = getValidatedPlayerName("Bacha " + Math.floor(10 + Math.random() * 89));
+            const code = document.getElementById("inputRoomCode").value.trim();
+            if (!/^\d{4}$/.test(code)) {
+                showNotice("🔢", "4-Digit Code Dalein", "Host ka 4-digit Room Code likhein (maslan 4829).");
+                return;
+            }
+
+            try {
+                const snap = await db.ref(`rooms/${code}`).once("value");
+                if (!snap.exists()) {
+                    showNotice("❓", "Room Nahi Mila", `Room Code ${code} maujood nahi hai. Sahi code check karein!`);
+                    return;
+                }
+
+                localSession.mode = "MULTIPLAYER";
+                localSession.playerName = name;
+                localSession.roomCode = code;
+                localSession.isHost = (snap.val().hostId === localSession.playerId);
+
+                await db.ref(`rooms/${code}/players/${localSession.playerId}`).set({
+                    id: localSession.playerId,
+                    name: name,
+                    isHost: localSession.isHost,
+                    joinedAt: Date.now()
+                });
+
+                subscribeToRoom(code);
+            } catch (e) {
+                showNotice("❌", "Join Error", "Room join karne mein masla aaya.");
+            }
+        }
+
+        function subscribeToRoom(code) {
+            if (roomRef) roomRef.off();
+            roomRef = db.ref(`rooms/${code}`);
+
+            document.getElementById("roomCodeBadge").textContent = `ROOM: ${code}`;
+            document.getElementById("roomCodeBadge").classList.remove("hidden");
+            document.getElementById("btnLeaveRoom").classList.remove("hidden");
+
+            roomRef.on("value", (snapshot) => {
+                const data = snapshot.val();
+                if (!data) {
+                    showNotice("🚪", "Room Band Ho Gaya", "Host ne room band kar diya hai.");
+                    leaveGame();
+                    return;
+                }
+                currentRoomState = data;
+                handleRoomStateUpdate(data);
+            });
+        }
+
+        function startSoloMode() {
+            const name = getValidatedPlayerName("Player 1");
+            localSession.mode = "SOLO";
+            localSession.playerName = name;
+            localSession.roomCode = null;
+            localSession.isHost = true;
+
+            document.getElementById("roomCodeBadge").textContent = "SOLO MODE";
+            document.getElementById("roomCodeBadge").classList.remove("hidden");
+            document.getElementById("btnLeaveRoom").classList.remove("hidden");
+
+            const activePrizes = lobbyPrizes.slice(0, lobbyBoxCount);
+            const shuffled = shuffleArray(activePrizes);
+
+            currentRoomState = {
+                status: "PLAYING",
+                hostId: localSession.playerId,
+                mainPlayerId: localSession.playerId,
+                boxCount: lobbyBoxCount,
+                phase: "PICK_LUCKY_BOX",
+                currentRound: 1,
+                boxesToOpen: getQuotaForRemaining(lobbyBoxCount - 1),
+                luckyBoxId: null,
+                requestedBoxId: null,
+                bankerOffer: null,
+                lastRevealBox: null,
+                finalResult: null,
+                event: {
+                    id: "init_" + Date.now(),
+                    caption: "Khush aamdeed! Apna Lucky Box chuno aur khel shuru karo!",
+                    voiceKey: null,
+                    sfx: "lucky"
+                },
+                players: {
+                    [localSession.playerId]: { id: localSession.playerId, name: name, isHost: true }
+                },
+                boxes: shuffled.map((prize, idx) => ({
+                    id: idx,
+                    number: idx + 1,
+                    prize: prize,
+                    isOpened: false,
+                    isLuckyBox: false,
+                    holderId: localSession.playerId,
+                    holderName: name,
+                    colorClass: BOX_COLORS[idx % BOX_COLORS.length]
+                }))
+            };
+
+            handleRoomStateUpdate(currentRoomState);
+        }
+
+        /* ==========================================================================
+           7. LOBBY HOST CONTROLS & BOX DISTRIBUTION
+           ========================================================================== */
+        function renderLobbyUI(room) {
+            showScreen("lobbyScreen");
+            document.getElementById("lobbyRoomCodeDisplay").textContent = room.roomCode;
+
+            const isHost = (room.hostId === localSession.playerId);
+            localSession.isHost = isHost;
+
+            document.getElementById("lobbyRolePill").textContent = isHost
+                ? "👑 Aap Host / Banker Hain"
+                : `🙋‍♂️ Player: ${localSession.playerName}`;
+
+            document.getElementById("hostStartControls").classList.toggle("hidden", !isHost);
+            document.getElementById("guestWaitingNote").classList.toggle("hidden", isHost);
+
+            // Render Players List
+            const playersObj = room.players || {};
+            const playersArr = Object.values(playersObj);
+            document.getElementById("lobbyPlayerCount").textContent = playersArr.length;
+
+            const listEl = document.getElementById("lobbyPlayersList");
+            listEl.innerHTML = "";
+            playersArr.forEach(p => {
+                const isMain = (room.mainPlayerId === p.id);
+                const row = document.createElement("div");
+                row.className = `flex items-center justify-between p-3 rounded-2xl border ${isMain ? "bg-amber-400/20 border-amber-400" : "bg-white/10 border-white/15"}`;
+                row.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-2xl">${p.isHost ? "👑" : (isMain ? "⭐" : "📦")}</span>
+                        <div>
+                            <div class="font-extrabold text-sm text-white">${p.name} ${p.id === localSession.playerId ? "(Aap)" : ""}</div>
+                            <div class="text-[11px] font-bold ${isMain ? "text-amber-300" : "text-emerald-300"}">
+                                ${isMain ? "⭐ Main Player (Lucky Box & Deal)" : "📦 Box Holder"}
+                            </div>
+                        </div>
+                    </div>
+                    ${isHost ? `
+                        <button onclick="assignMainPlayer('${p.id}')" class="btn-juicy ${isMain ? "bg-amber-400 text-indigo-950" : "bg-white/15 hover:bg-amber-400 hover:text-indigo-950 text-white"} font-extrabold px-3 py-1.5 rounded-xl text-xs">
+                            ${isMain ? "⭐ Main Player" : "Make Main Player"}
+                        </button>
+                    ` : ""}
+                `;
+                listEl.appendChild(row);
+            });
+
+            // Sync box count UI
+            const count = room.boxCount || 12;
+            [8, 12, 16].forEach(c => {
+                const b = document.getElementById(`lobbyCount${c}`);
+                if (b) {
+                    b.className = (c === count)
+                        ? "px-3 py-1 rounded-lg font-extrabold text-xs bg-amber-400 text-indigo-950"
+                        : "px-3 py-1 rounded-lg font-bold text-xs bg-white/15 text-white";
+                }
+            });
+
+            // Render Prizes Editor
+            const prizesList = room.configuredPrizes || lobbyPrizes.slice(0, count);
+            const editorEl = document.getElementById("lobbyPrizesEditor");
+            editorEl.innerHTML = "";
+            for (let i = 0; i < count; i++) {
+                const pr = prizesList[i] || DEFAULT_PRIZES[i % DEFAULT_PRIZES.length];
+                const r = document.createElement("div");
+                r.className = "flex items-center gap-2 bg-indigo-900/70 p-2 rounded-xl border border-white/10";
+                r.innerHTML = `
+                    <span class="text-xs font-bold text-amber-300 w-6">#${i + 1}</span>
+                    <input type="text" maxlength="4" value="${pr.emoji}" ${isHost ? "" : "disabled"}
+                        onchange="updateLobbyPrize(${i}, 'emoji', this.value)"
+                        class="w-10 text-center bg-indigo-950 border border-white/20 rounded-lg py-1 text-base">
+                    <input type="text" value="${pr.name}" ${isHost ? "" : "disabled"}
+                        onchange="updateLobbyPrize(${i}, 'name', this.value)"
+                        class="flex-grow bg-indigo-950 border border-white/20 rounded-lg px-2.5 py-1 text-xs font-bold text-white">
+                    <select ${isHost ? "" : "disabled"} onchange="updateLobbyPrize(${i}, 'tier', Number(this.value))"
+                        class="bg-indigo-950 border border-white/20 rounded-lg px-1.5 py-1 text-[11px] text-amber-200">
+                        <option value="4" ${(pr.tier >= 3) ? "selected" : ""}>🌟 Bada</option>
+                        <option value="2" ${(pr.tier === 1 || pr.tier === 2) ? "selected" : ""}>🥨 Papad</option>
+                        <option value="0" ${(pr.isEmpty || pr.tier === 0) ? "selected" : ""}>💨 Khali</option>
+                    </select>
+                `;
+                editorEl.appendChild(r);
+            }
+        }
+
+        function assignMainPlayer(playerId) {
+            if (!localSession.isHost || !roomRef) return;
+            roomRef.update({ mainPlayerId: playerId });
+        }
+
+        function setLobbyBoxCount(count) {
+            if (!localSession.isHost || !roomRef) return;
+            lobbyBoxCount = count;
+            const sliced = [];
+            for (let i = 0; i < count; i++) {
+                sliced.push(lobbyPrizes[i] || { ...DEFAULT_PRIZES[i % DEFAULT_PRIZES.length] });
+            }
+            roomRef.update({ boxCount: count, configuredPrizes: sliced });
+        }
+
+        function updateLobbyPrize(idx, field, val) {
+            if (!localSession.isHost || !currentRoomState) return;
+            const list = [...(currentRoomState.configuredPrizes || lobbyPrizes.slice(0, currentRoomState.boxCount))];
+            if (!list[idx]) list[idx] = { ...DEFAULT_PRIZES[idx % DEFAULT_PRIZES.length] };
+            if (field === "emoji") list[idx].emoji = val || "🎁";
+            if (field === "name") list[idx].name = val || "Surprise Gift";
+            if (field === "tier") {
+                list[idx].tier = val;
+                list[idx].isEmpty = (val === 0);
+            }
+            lobbyPrizes[idx] = { ...list[idx] };
+            roomRef.update({ configuredPrizes: list });
+        }
+
+        function hostStartLiveGame() {
+            if (!localSession.isHost || !currentRoomState || !roomRef) return;
+            const room = currentRoomState;
+            const playersArr = Object.values(room.players || {});
+            const mainPlayerId = room.mainPlayerId || room.hostId;
+
+            // Box holders = all players except Main Player (if only 1 player, host/main holds all)
+            let boxHolders = playersArr.filter(p => p.id !== mainPlayerId);
+            if (boxHolders.length === 0) {
+                boxHolders = playersArr;
+            }
+
+            const count = room.boxCount || 12;
+            const activePrizes = (room.configuredPrizes || DEFAULT_PRIZES).slice(0, count);
+            const shuffled = shuffleArray(activePrizes);
+
+            // Evenly distribute boxes across boxHolders
+            const boxes = shuffled.map((prize, idx) => {
+                const assignedHolder = boxHolders[idx % boxHolders.length];
+                return {
+                    id: idx,
+                    number: idx + 1,
+                    prize: prize,
+                    isOpened: false,
+                    isLuckyBox: false,
+                    holderId: assignedHolder.id,
+                    holderName: assignedHolder.name,
+                    colorClass: BOX_COLORS[idx % BOX_COLORS.length]
+                };
+            });
+
+            const mainPlayerName = (room.players[mainPlayerId] && room.players[mainPlayerId].name) || "Main Player";
+
+            roomRef.update({
+                status: "PLAYING",
+                phase: "PICK_LUCKY_BOX",
+                currentRound: 1,
+                boxesToOpen: getQuotaForRemaining(count - 1),
+                luckyBoxId: null,
+                requestedBoxId: null,
+                bankerOffer: null,
+                lastRevealBox: null,
+                finalResult: null,
+                boxes: boxes,
+                event: {
+                    id: "start_" + Date.now(),
+                    caption: `Khel shuru! ${mainPlayerName} apna Lucky Box chunein!`,
+                    voiceKey: null,
+                    sfx: "lucky"
+                }
+            });
+        }
+
+        /* ==========================================================================
+           8. REAL-TIME STATE SYNC & UI RENDERING (ALL 3 ROLES)
+           ========================================================================== */
+        function handleRoomStateUpdate(room) {
+            if (room.status === "LOBBY") {
+                renderLobbyUI(room);
+                return;
+            }
+
+            showScreen("gameScreen");
+
+            // Play event sound & voice once per unique event ID
+            if (room.event && room.event.id && room.event.id !== lastProcessedEventId) {
+                lastProcessedEventId = room.event.id;
+                if (room.event.sfx) playSoundEffect(room.event.sfx);
+                triggerCommentaryAndVoice(room.event.caption, room.event.voiceKey);
+            }
+
+            const myId = localSession.playerId;
+            const isSolo = (localSession.mode === "SOLO");
+            const isHost = isSolo || (room.hostId === myId);
+            const isMainPlayer = isSolo || (room.mainPlayerId === myId);
+
+            // Role badge in commentary bar
+            let roleLabel = "📦 Box Holder";
+            if (isSolo) roleLabel = "🎮 Solo Player";
+            else if (isHost && isMainPlayer) roleLabel = "👑 Host + ⭐ Main Player";
+            else if (isHost) roleLabel = "👑 Host / Banker";
+            else if (isMainPlayer) roleLabel = "⭐ Main Player";
+            document.getElementById("activeRoleTag").textContent = roleLabel;
+
+            // Host Banker Control Panel visibility
+            const hostPanel = document.getElementById("hostBankerControlPanel");
+            hostPanel.classList.toggle("hidden", !(localSession.mode === "MULTIPLAYER" && isHost));
+
+            // Highlight Send Offer button when boxesToOpen === 0
+            const sendOfferBtn = document.getElementById("btnSendBankerOffer");
+            if (sendOfferBtn) {
+                if (room.phase === "BANKER_READY") {
+                    sendOfferBtn.classList.add("animate-bounce", "ring-4", "ring-amber-300");
+                } else {
+                    sendOfferBtn.classList.remove("animate-bounce", "ring-4", "ring-amber-300");
+                }
+            }
+
+            // Box Holder Assigned Strip
+            const myBoxes = (room.boxes || []).filter(b => b.holderId === myId && !b.isLuckyBox && !b.isOpened);
+            const strip = document.getElementById("myAssignedBoxesStrip");
+            if (localSession.mode === "MULTIPLAYER" && myBoxes.length > 0) {
+                strip.classList.remove("hidden");
+                document.getElementById("myAssignedBoxesList").textContent = myBoxes.map(b => `Box #${b.number}`).join(", ");
+            } else {
+                strip.classList.add("hidden");
+            }
+
+            // Box Holder Action Dock (Big pulsing "OPEN MY BOX #X" button)
+            const actionDock = document.getElementById("boxHolderActionDock");
+            const requestedBox = (room.requestedBoxId !== null && room.requestedBoxId !== undefined)
+                ? room.boxes.find(b => b.id === room.requestedBoxId)
+                : null;
+
+            if (room.phase === "OPEN_BOXES" && requestedBox && !requestedBox.isOpened && (isSolo || requestedBox.holderId === myId)) {
+                actionDock.classList.remove("hidden");
+                document.getElementById("btnOpenRequestedBox").textContent = `🔓 OPEN MY BOX #${requestedBox.number}!`;
+            } else {
+                actionDock.classList.add("hidden");
+            }
+
+            renderStatusBanner(room, isHost, isMainPlayer, requestedBox);
+            renderBoxesGrid(room, isHost, isMainPlayer);
+            renderPrizesBoard(room);
+            syncModalsWithRoomState(room, isHost, isMainPlayer);
+        }
+
+        function renderStatusBanner(room, isHost, isMainPlayer, requestedBox) {
+            const roundBadge = document.getElementById("roundBadge");
+            const headline = document.getElementById("statusHeadline");
+            const subtext = document.getElementById("statusSubtext");
+            const playerSlot = document.getElementById("playerBoxSlot");
+            const playerLabel = document.getElementById("playerBoxLabel");
+            const ownerLabel = document.getElementById("luckyBoxOwnerLabel");
+
+            const unopened = (room.boxes || []).filter(b => !b.isOpened).length;
+            document.getElementById("boxesLeftCounter").textContent = `Baqi Boxes: ${unopened}`;
+
+            const mainPlayerName = (room.players && room.players[room.mainPlayerId] && room.players[room.mainPlayerId].name) || "Main Player";
+            ownerLabel.textContent = `${mainPlayerName} Ka Lucky Box`;
+
+            if (room.luckyBoxId === null || room.luckyBoxId === undefined) {
+                playerSlot.textContent = "?";
+                playerSlot.className = "w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/10 border-2 border-dashed border-amber-300/60 flex items-center justify-center text-2xl font-bold text-amber-300";
+                playerLabel.textContent = "Abhi Chuna Nahi";
+            } else {
+                const lBox = room.boxes.find(b => b.id === room.luckyBoxId);
+                playerSlot.innerHTML = `<span class="text-xl sm:text-2xl font-extrabold">#${lBox.number}</span>`;
+                playerSlot.className = "w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-amber-300 to-amber-500 text-indigo-950 border-2 border-white flex items-center justify-center shadow-lg";
+                playerLabel.textContent = `Box #${lBox.number} Lock Hai! 👑`;
+            }
+
+            if (room.phase === "PICK_LUCKY_BOX") {
+                roundBadge.textContent = "Step 1: Lucky Box";
+                headline.textContent = isMainPlayer
+                    ? "Apna Lucky Box Chunein! 👑"
+                    : `${mainPlayerName} Apna Lucky Box Chun Rahe Hain...`;
+                subtext.textContent = isMainPlayer
+                    ? "Kisi bhi box par tap karein jo aap aakhir tak mehfooz rakhna chahte hain!"
+                    : "Intezar karein jab tak Main Player apna Lucky Box lock na kar le.";
+            } else if (room.phase === "OPEN_BOXES") {
+                roundBadge.textContent = `Round ${room.currentRound} • ${room.boxesToOpen} Baqi`;
+                if (requestedBox) {
+                    headline.textContent = `Box #${requestedBox.number} Kholne Ki Baari! (${requestedBox.holderName})`;
+                    subtext.textContent = (requestedBox.holderId === localSession.playerId)
+                        ? "Neeche hare rang ka 'OPEN MY BOX' button dabayein!"
+                        : `${requestedBox.holderName} apne mobile se Box #${requestedBox.number} kholenge!`;
+                } else {
+                    headline.textContent = isMainPlayer
+                        ? `Agla Box Chunein (${room.boxesToOpen} Aur Kholne Hain)`
+                        : `${mainPlayerName} Agla Box Chun Rahe Hain...`;
+                    subtext.textContent = isMainPlayer
+                        ? "Jis bache ka box khulwana ho, us box par tap karein!"
+                        : "Main Player kisi Box Holder ke box par tap karega.";
+                }
+            } else if (room.phase === "BANKER_READY") {
+                roundBadge.textContent = "📞 Round Mukammal!";
+                headline.textContent = "Banker Ki Call Aane Wali Hai! 📞";
+                subtext.textContent = isHost
+                    ? "Upar Host Control Panel se Banker ki offer type karke bhejein!"
+                    : "Host / Banker offer tayyar kar rahe hain...";
+            } else if (room.phase === "BANKER_OFFER") {
+                roundBadge.textContent = "🤝 Deal ya No Deal?";
+                headline.textContent = "Banker Ka Phone Aa Gaya Hai! 📞";
+                subtext.textContent = `${mainPlayerName} ab DEAL ya NO DEAL ka faisla karenge!`;
+            } else if (room.phase === "FINAL_SHOWDOWN") {
+                roundBadge.textContent = "⚡ Final Showdown!";
+                headline.textContent = "Aakhri 2 Boxes! Swap Ya Keep? ⚡";
+                subtext.textContent = `${mainPlayerName} apna Lucky Box kholenge ya swap karenge!`;
+            } else if (room.phase === "GAME_OVER") {
+                roundBadge.textContent = "🏆 Game Khatam!";
+                headline.textContent = "Zabardast Khel! 🎉";
+                subtext.textContent = "Nayi game khelne ke liye modal button dabayein.";
+            }
+        }
+
+        function renderBoxesGrid(room, isHost, isMainPlayer) {
+            const grid = document.getElementById("boxesGrid");
+            grid.innerHTML = "";
+            const myId = localSession.playerId;
+
+            (room.boxes || []).forEach(box => {
+                const btn = document.createElement("button");
+                btn.id = `box-btn-${box.id}`;
+                const isMyAssignedBox = (localSession.mode === "MULTIPLAYER" && box.holderId === myId);
+                const isRequested = (room.requestedBoxId === box.id && !box.isOpened);
+
+                if (box.isLuckyBox) {
+                    btn.disabled = true;
+                    btn.className = "relative rounded-3xl p-3 bg-gradient-to-br from-amber-300 via-yellow-400 to-amber-500 text-indigo-950 border-4 border-white shadow-xl flex flex-col items-center justify-center min-h-[115px] sm:min-h-[135px]";
+                    btn.innerHTML = `
+                        <span class="absolute -top-2.5 bg-indigo-950 text-amber-300 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border border-amber-300">
+                            👑 LUCKY BOX
+                        </span>
+                        <span class="text-3xl sm:text-4xl font-extrabold mt-1">#${box.number}</span>
+                        <span class="text-[11px] font-extrabold text-indigo-900 mt-0.5">Mehfooz</span>
+                    `;
+                } else if (box.isOpened) {
+                    btn.disabled = true;
+                    btn.className = "rounded-3xl p-2.5 bg-slate-900/65 border-2 border-white/10 text-white/60 flex flex-col items-center justify-center min-h-[115px] sm:min-h-[135px]";
+                    btn.innerHTML = `
+                        <span class="text-[11px] font-bold text-white/40">Box #${box.number}</span>
+                        <span class="text-2xl sm:text-3xl grayscale opacity-75 my-0.5">${box.prize.emoji}</span>
+                        <span class="text-[11px] font-bold text-center line-through leading-tight">${box.prize.name}</span>
+                    `;
+                } else {
+                    // Determine if clickable for current user
+                    let canClick = false;
+                    let actionBadge = box.holderName || "Box";
+
+                    if (localSession.mode === "SOLO") {
+                        canClick = (room.phase === "PICK_LUCKY_BOX" || room.phase === "OPEN_BOXES");
+                        actionBadge = room.phase === "PICK_LUCKY_BOX" ? "Chunein" : "Kholein";
+                    } else {
+                        if (room.phase === "PICK_LUCKY_BOX" && isMainPlayer) {
+                            canClick = true;
+                            actionBadge = "Lucky Chunein";
+                        } else if (room.phase === "OPEN_BOXES") {
+                            if (isRequested && isMyAssignedBox) {
+                                canClick = true;
+                                actionBadge = "🔓 TAP TO OPEN!";
+                            } else if (isMainPlayer) {
+                                canClick = true;
+                                actionBadge = isRequested ? "⏳ Opening..." : `Select (${box.holderName})`;
+                            }
+                        }
+                    }
+
+                    btn.disabled = !canClick;
+                    btn.className = `mystery-box ${isRequested ? "box-requested" : ""} rounded-3xl p-3 bg-gradient-to-b ${box.colorClass} border-4 ${isMyAssignedBox ? "ring-4 ring-emerald-300" : ""} text-white flex flex-col items-center justify-center min-h-[115px] sm:min-h-[135px] relative overflow-hidden ${canClick ? "cursor-pointer" : "opacity-95 cursor-default"}`;
+                    if (canClick) {
+                        btn.onclick = () => onBoxTapped(box.id);
+                    }
+
+                    btn.innerHTML = `
+                        ${isMyAssignedBox ? `<span class="absolute top-1.5 right-1.5 bg-emerald-400 text-indigo-950 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full">AAPKA</span>` : ""}
+                        <span class="text-2xl sm:text-3xl mb-0.5 drop-shadow">🎁</span>
+                        <span class="text-2xl sm:text-3xl font-extrabold drop-shadow">#${box.number}</span>
+                        <span class="text-[10px] sm:text-[11px] font-extrabold bg-black/30 px-2 py-0.5 rounded-full mt-1 truncate max-w-full">
+                            ${actionBadge}
+                        </span>
+                    `;
+                }
+                grid.appendChild(btn);
+            });
+        }
+
+        function renderPrizesBoard(room) {
+            const board = document.getElementById("prizesBoard");
+            board.innerHTML = "";
+            const list = (room.boxes || []).map(b => ({
+                name: b.prize.name,
+                emoji: b.prize.emoji,
+                isEmpty: b.prize.isEmpty,
+                tier: b.prize.tier !== undefined ? b.prize.tier : (b.prize.isEmpty ? 0 : 2),
+                isOpened: b.isOpened
+            }));
+            list.sort((a, b) => b.tier - a.tier);
+
+            list.forEach(item => {
+                const tag = document.createElement("div");
+                if (item.isOpened) {
+                    tag.className = "flex items-center justify-between bg-white/5 border border-white/10 rounded-xl px-3 py-1.5 text-white/40 line-through";
+                    tag.innerHTML = `
+                        <div class="flex items-center gap-2 truncate">
+                            <span class="text-sm grayscale opacity-50">${item.emoji}</span>
+                            <span class="text-xs font-semibold truncate">${item.name}</span>
+                        </div>
+                        <span class="text-xs text-rose-400/70">❌</span>
+                    `;
+                } else {
+                    const cls = item.isEmpty
+                        ? "bg-rose-500/20 border-rose-400/40 text-rose-100"
+                        : "bg-gradient-to-r from-amber-400/25 to-yellow-500/20 border-amber-300/50 text-white";
+                    tag.className = `flex items-center justify-between border rounded-xl px-3 py-1.5 ${cls}`;
+                    tag.innerHTML = `
+                        <div class="flex items-center gap-2 truncate">
+                            <span class="text-base">${item.emoji}</span>
+                            <span class="text-xs font-bold truncate">${item.name}</span>
+                        </div>
+                        <span class="w-2 h-2 rounded-full ${item.isEmpty ? "bg-rose-400" : "bg-emerald-400"} shrink-0"></span>
+                    `;
+                }
+                board.appendChild(tag);
+            });
+        }
+
+        /* ==========================================================================
+           9. GAMEPLAY ACTIONS (SYNCED TO FIREBASE OR LOCAL SOLO)
+           ========================================================================== */
+        function commitStateUpdate(patch) {
+            if (localSession.mode === "SOLO") {
+                currentRoomState = { ...currentRoomState, ...patch };
+                handleRoomStateUpdate(currentRoomState);
+            } else if (roomRef) {
+                roomRef.update(patch);
+            }
+        }
+
+        function onBoxTapped(boxId) {
+            const room = currentRoomState;
+            if (!room) return;
+            const box = room.boxes.find(b => b.id === boxId);
+            if (!box || box.isOpened || box.isLuckyBox) return;
+
+            const myId = localSession.playerId;
+            const isSolo = (localSession.mode === "SOLO");
+            const isMainPlayer = isSolo || (room.mainPlayerId === myId);
+
+            // Step 1: Main Player locks Lucky Box
+            if (room.phase === "PICK_LUCKY_BOX" && isMainPlayer) {
+                const updatedBoxes = room.boxes.map(b => b.id === boxId ? { ...b, isLuckyBox: true } : b);
+                commitStateUpdate({
+                    boxes: updatedBoxes,
+                    luckyBoxId: boxId,
+                    phase: "OPEN_BOXES",
+                    event: {
+                        id: "lucky_" + Date.now(),
+                        caption: `Wah! Box #${box.number} Lucky Box lock ho gaya! Ab boxes kholna shuru karein!`,
+                        voiceKey: null,
+                        sfx: "lucky"
+                    }
+                });
+                return;
+            }
+
+            // Step 2: During rounds
+            if (room.phase === "OPEN_BOXES") {
+                if (isSolo) {
+                    executeOpenBox(boxId);
+                    return;
+                }
+
+                // If this box is already requested and I am its Box Holder -> OPEN IT!
+                if (room.requestedBoxId === boxId && box.holderId === myId) {
+                    executeOpenBox(boxId);
+                    return;
+                }
+
+                // Otherwise if I am Main Player -> Request / Highlight this box for its holder
+                if (isMainPlayer) {
+                    commitStateUpdate({
+                        requestedBoxId: boxId,
+                        event: {
+                            id: "req_" + Date.now(),
+                            caption: `${box.holderName}, apna Box #${box.number} kholein!`,
+                            voiceKey: null,
+                            sfx: "snack"
+                        }
+                    });
+                }
+            }
+        }
+
+        function boxHolderOpenMyBox() {
+            const room = currentRoomState;
+            if (!room || room.requestedBoxId === null || room.requestedBoxId === undefined) return;
+            executeOpenBox(room.requestedBoxId);
+        }
+
+        function executeOpenBox(boxId) {
+            const room = currentRoomState;
+            const box = room.boxes.find(b => b.id === boxId);
+            if (!box || box.isOpened) return;
+
+            // Suspense shake & drumroll
+            const btn = document.getElementById(`box-btn-${boxId}`);
+            if (btn) btn.classList.add("box-shaking");
+            playSoundEffect("drumroll");
+
+            setTimeout(() => {
+                const updatedBoxes = room.boxes.map(b => b.id === boxId ? { ...b, isOpened: true } : b);
+                const newQuota = Math.max(0, (room.boxesToOpen || 1) - 1);
+                const remainingOtherBoxes = updatedBoxes.filter(b => !b.isOpened && !b.isLuckyBox);
+
+                let nextPhase = "OPEN_BOXES";
+                if (remainingOtherBoxes.length === 1) {
+                    nextPhase = "FINAL_SHOWDOWN";
+                } else if (newQuota === 0) {
+                    nextPhase = (localSession.mode === "SOLO") ? "BANKER_OFFER" : "BANKER_READY";
+                }
+
+                const tier = box.prize.tier !== undefined ? box.prize.tier : (box.prize.isEmpty ? 0 : 2);
+                let voiceKey = "small";
+                let sfx = "snack";
+                let caption = `Arre wah! Box #${box.number} se ${box.prize.name} nikal aaya, thora namkeen bhi ho jaye!`;
+
+                if (box.prize.isEmpty) {
+                    voiceKey = "empty";
+                    sfx = "womp";
+                    caption = `Hahahaha! Box #${box.number} khali nikla! Is mein to sirf hawa nikli, bach gaye guru!`;
+                } else if (tier >= 3) {
+                    voiceKey = "big";
+                    sfx = "bigloss";
+                    caption = `Oye hoye! Box #${box.number} se ${box.prize.name} nikal gaya, ab to moqa haath se gaya!`;
+                }
+
+                const patch = {
+                    boxes: updatedBoxes,
+                    boxesToOpen: newQuota,
+                    requestedBoxId: null,
+                    phase: nextPhase,
+                    lastRevealBox: {
+                        id: "rev_" + Date.now(),
+                        number: box.number,
+                        prize: box.prize
+                    },
+                    event: {
+                        id: "open_" + Date.now(),
+                        caption: caption,
+                        voiceKey: voiceKey,
+                        sfx: sfx
+                    }
+                };
+
+                // In Solo Mode, auto-generate Banker Offer immediately when quota hits 0
+                if (localSession.mode === "SOLO" && nextPhase === "BANKER_OFFER") {
+                    patch.bankerOffer = computeAutoBankerOffer(updatedBoxes);
+                }
+
+                commitStateUpdate(patch);
+            }, 950);
+        }
+
+        function computeAutoBankerOffer(boxes) {
+            const unopenedNonEmpty = boxes.filter(b => !b.isOpened && !b.prize.isEmpty);
+            if (unopenedNonEmpty.length > 0) {
+                const sorted = [...unopenedNonEmpty].sort((a, b) => (a.prize.tier || 2) - (b.prize.tier || 2));
+                const mid = sorted[Math.floor(sorted.length / 2)].prize;
+                return `${mid.emoji} ${mid.name}`;
+            }
+            return "🍭 1 Toffee / Chocobar";
+        }
+
+        function fillSuggestedBankerOffer() {
+            if (!currentRoomState) return;
+            document.getElementById("inputBankerOfferText").value = computeAutoBankerOffer(currentRoomState.boxes || []);
+        }
+
+        function hostSendBankerOffer() {
+            if (!localSession.isHost || !currentRoomState) return;
+            let offerText = document.getElementById("inputBankerOfferText").value.trim();
+            if (!offerText) {
+                offerText = computeAutoBankerOffer(currentRoomState.boxes || []);
+                document.getElementById("inputBankerOfferText").value = offerText;
+            }
+
+            commitStateUpdate({
+                phase: "BANKER_OFFER",
+                bankerOffer: offerText,
+                lastRevealBox: null,
+                event: {
+                    id: "banker_" + Date.now(),
+                    caption: `Tring-Tring! Banker sahab ne offer bheji hai: ${offerText}!`,
+                    voiceKey: null,
+                    sfx: "ring"
+                }
+            });
+        }
+
+        function makeDealDecision(accepted) {
+            const room = currentRoomState;
+            if (!room) return;
+
+            if (accepted) {
+                const luckyBox = room.boxes.find(b => b.id === room.luckyBoxId);
+                const revealedAll = room.boxes.map(b => ({ ...b, isOpened: true }));
+                const offerStr = room.bankerOffer || "Special Prize";
+                const boxPrizeStr = luckyBox ? `${luckyBox.prize.emoji} ${luckyBox.prize.name}` : "Surprise";
+
+                commitStateUpdate({
+                    boxes: revealedAll,
+                    phase: "GAME_OVER",
+                    lastRevealBox: null,
+                    finalResult: {
+                        title: "DEAL MANZOOR! 🤝",
+                        subtitle: "Banker ki offer qubool ki aur jeeta:",
+                        emoji: "🤝",
+                        prizeName: offerStr,
+                        note: `Mubarak ho! Zabardast faisla! Aap ne Banker ki deal pakki kar li! (Aapke Lucky Box #${luckyBox ? luckyBox.number : "?"} mein "${boxPrizeStr}" tha!)`,
+                        isEmptyLoss: false
+                    },
+                    event: {
+                        id: "deal_" + Date.now(),
+                        caption: "Mubarak ho! Zabardast faisla! Aap ne Banker ki deal pakki kar li!",
+                        voiceKey: "deal",
+                        sfx: "win"
+                    }
+                });
+            } else {
+                const remainingOther = room.boxes.filter(b => !b.isOpened && !b.isLuckyBox).length;
+                const nextRound = (room.currentRound || 1) + 1;
+                const nextQuota = getQuotaForRemaining(remainingOther);
+
+                commitStateUpdate({
+                    phase: remainingOther === 1 ? "FINAL_SHOWDOWN" : "OPEN_BOXES",
+                    currentRound: nextRound,
+                    boxesToOpen: nextQuota,
+                    bankerOffer: null,
+                    lastRevealBox: null,
+                    event: {
+                        id: "nodeal_" + Date.now(),
+                        caption: "Himmat ho to aisi! No Deal! Ab dekhte hain aage kya hota hai!",
+                        voiceKey: "nodeal",
+                        sfx: "nodeal"
+                    }
+                });
+            }
+        }
+
+        function resolveFinalChoice(didSwap) {
+            const room = currentRoomState;
+            if (!room) return;
+
+            const luckyBox = room.boxes.find(b => b.id === room.luckyBoxId);
+            const otherBox = room.boxes.find(b => !b.isOpened && !b.isLuckyBox);
+            const chosen = (didSwap && otherBox) ? otherBox : luckyBox;
+            const unchosen = (didSwap && otherBox) ? luckyBox : otherBox;
+
+            const revealedAll = room.boxes.map(b => ({ ...b, isOpened: true }));
+            const note = unchosen
+                ? `Ab khulta hai aapka box... O teri! Box #${chosen.number} mein "${chosen.prize.emoji} ${chosen.prize.name}" nikla! (Doosre Box #${unchosen.number} mein "${unchosen.prize.emoji} ${unchosen.prize.name}" tha!)`
+                : `Box #${chosen.number} mein "${chosen.prize.emoji} ${chosen.prize.name}" nikla!`;
+
+            commitStateUpdate({
+                boxes: revealedAll,
+                phase: "GAME_OVER",
+                lastRevealBox: null,
+                finalResult: {
+                    title: didSwap ? "BOX SWAP HO GAYA! 🔄" : "LUCKY BOX KHUL GAYA! 👑",
+                    subtitle: `Box #${chosen.number} se jeeta gaya inaam:`,
+                    emoji: chosen.prize.emoji,
+                    prizeName: chosen.prize.name,
+                    note: note,
+                    isEmptyLoss: Boolean(chosen.prize.isEmpty)
+                },
+                event: {
+                    id: "final_" + Date.now(),
+                    caption: "Ab khulta hai aapka apna Lucky Box... Dekhte hain is mein kya chhupa tha... O teri!",
+                    voiceKey: "lucky",
+                    sfx: chosen.prize.isEmpty ? "womp" : "win"
+                }
+            });
+        }
+
+        /* ==========================================================================
+           10. MODAL SYNCHRONIZATION ACROSS ALL CONNECTED DEVICES
+           ========================================================================== */
+        let acknowledgedRevealId = null;
+
+        function syncModalsWithRoomState(room, isHost, isMainPlayer) {
+            // 1. Box Reveal Popup
+            const rev = room.lastRevealBox;
+            if (rev && rev.id !== acknowledgedRevealId && room.phase !== "GAME_OVER") {
+                document.getElementById("revealBoxNumber").textContent = `Box #${rev.number} Khul Gaya!`;
+                document.getElementById("revealEmoji").textContent = rev.prize.emoji;
+                document.getElementById("revealPrizeName").textContent = rev.prize.name;
+
+                const card = document.getElementById("revealCard");
+                const tier = rev.prize.tier !== undefined ? rev.prize.tier : (rev.prize.isEmpty ? 0 : 2);
+                if (rev.prize.isEmpty) {
+                    card.className = "bg-gradient-to-b from-emerald-300 to-teal-500 text-indigo-950 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl border-4 border-white animate-pop";
+                    document.getElementById("revealSubtext").textContent = "Hahahaha! Shukar hai! Khali box nikal gaya! 😅";
+                } else if (tier >= 3) {
+                    card.className = "bg-gradient-to-b from-rose-400 to-red-600 text-white rounded-3xl max-w-md w-full p-6 text-center shadow-2xl border-4 border-white animate-pop";
+                    document.getElementById("revealSubtext").textContent = "Oye hoye! Yeh bada inaam game se bahar ho gaya! 😱";
+                } else {
+                    card.className = "bg-gradient-to-b from-amber-300 to-amber-500 text-indigo-950 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl border-4 border-white animate-pop";
+                    document.getElementById("revealSubtext").textContent = "Yeh inaam ab game se bahar ho gaya hai!";
+                }
+                showModal("revealModal");
+            } else {
+                hideModal("revealModal");
+            }
+
+            // 2. Banker Call Modal
+            if (room.phase === "BANKER_OFFER") {
+                hideModal("revealModal");
+                document.getElementById("bankerOfferDisplay").textContent = room.bankerOffer || "Special Offer";
+                const mainName = (room.players && room.players[room.mainPlayerId] && room.players[room.mainPlayerId].name) || "Main Player";
+                document.getElementById("bankerDecisionMakerName").textContent = mainName;
+
+                document.getElementById("bankerDecisionButtons").classList.toggle("hidden", !isMainPlayer);
+                document.getElementById("bankerSpectatorWait").classList.toggle("hidden", isMainPlayer);
+                showModal("bankerModal");
+            } else {
+                hideModal("bankerModal");
+            }
+
+            // 3. Final Showdown Modal
+            if (room.phase === "FINAL_SHOWDOWN") {
+                hideModal("revealModal");
+                const luckyBox = (room.boxes || []).find(b => b.id === room.luckyBoxId);
+                const otherBox = (room.boxes || []).find(b => !b.isOpened && !b.isLuckyBox);
+                if (luckyBox) document.getElementById("keepBoxNumLabel").textContent = `Box #${luckyBox.number} Kholein`;
+                if (otherBox) document.getElementById("swapBoxNumLabel").textContent = `Box #${otherBox.number} Lein`;
+
+                document.getElementById("finalShowdownButtons").classList.toggle("hidden", !isMainPlayer);
+                document.getElementById("finalShowdownWait").classList.toggle("hidden", isMainPlayer);
+                showModal("finalShowdownModal");
+            } else {
+                hideModal("finalShowdownModal");
+            }
+
+            // 4. Victory / Result Modal
+            if (room.phase === "GAME_OVER" && room.finalResult) {
+                hideModal("revealModal");
+                hideModal("bankerModal");
+                hideModal("finalShowdownModal");
+
+                const res = room.finalResult;
+                document.getElementById("victoryTitle").textContent = res.title;
+                document.getElementById("victorySubtitle").textContent = res.subtitle;
+                document.getElementById("wonEmoji").textContent = res.emoji;
+                document.getElementById("wonPrizeName").textContent = res.prizeName;
+                document.getElementById("otherBoxRevealNote").textContent = res.note;
+                document.getElementById("victoryTopEmojis").textContent = res.isEmptyLoss ? "😅💨😂" : "🎉🏆🎉";
+                showModal("victoryModal");
+
+                if (!res.isEmptyLoss && typeof confetti === "function") {
+                    confetti({ particleCount: 95, spread: 75, origin: { y: 0.6 } });
+                }
+            } else {
+                hideModal("victoryModal");
+            }
+        }
+
+        function acknowledgeRevealModal() {
+            if (currentRoomState && currentRoomState.lastRevealBox) {
+                acknowledgedRevealId = currentRoomState.lastRevealBox.id;
+            }
+            hideModal("revealModal");
+            if (localSession.mode === "SOLO" && currentRoomState) {
+                currentRoomState.lastRevealBox = null;
+                handleRoomStateUpdate(currentRoomState);
+            }
+        }
+
+        function playAgainFromVictory() {
+            hideModal("victoryModal");
+            if (localSession.mode === "SOLO") {
+                startSoloMode();
+            } else if (localSession.isHost && roomRef) {
+                roomRef.update({
+                    status: "LOBBY",
+                    phase: "LOBBY",
+                    finalResult: null,
+                    lastRevealBox: null,
+                    bankerOffer: null
+                });
+            } else {
+                showNotice("⏳", "Host Ka Intezar", "Host jab lobby se nayi game start karenge to aapke mobile par khud shuru ho jayegi!");
+            }
+        }
+
+        /* ==========================================================================
+           11. NAVIGATION, CLIPBOARD & CUSTOM DIALOGS
+           ========================================================================== */
+        function showScreen(screenId) {
+            ["homeScreen", "lobbyScreen", "gameScreen"].forEach(id => {
+                document.getElementById(id).classList.toggle("hidden", id !== screenId);
+            });
+        }
+
+        function showModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove("hidden");
+            el.classList.add("flex");
+        }
+
+        function hideModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add("hidden");
+            el.classList.remove("flex");
+        }
+
+        function copyRoomCode() {
+            const code = document.getElementById("lobbyRoomCodeDisplay").textContent.trim();
+            const temp = document.createElement("input");
+            temp.value = code;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand("copy");
+            document.body.removeChild(temp);
+            showNotice("📋", "Code Copied!", `Room Code ${code} copy ho gaya hai — ab WhatsApp par bhej dein!`);
+        }
+
+        function showNotice(icon, title, msg) {
+            document.getElementById("dialogIcon").textContent = icon;
+            document.getElementById("dialogTitle").textContent = title;
+            document.getElementById("dialogMessage").textContent = msg;
+            document.getElementById("dialogButtons").innerHTML = `
+                <button onclick="hideModal('customDialogModal')" class="btn-juicy bg-amber-400 hover:bg-amber-300 text-indigo-950 font-extrabold px-6 py-2.5 rounded-xl text-sm">
+                    Theek Hai
+                </button>
+            `;
+            showModal("customDialogModal");
+        }
+
+        function confirmLeaveGame() {
+            document.getElementById("dialogIcon").textContent = "🚪";
+            document.getElementById("dialogTitle").textContent = "Game Se Bahar Jayein?";
+            document.getElementById("dialogMessage").textContent = "Kya aap current game / room chhor kar home screen par jana chahte hain?";
+            document.getElementById("dialogButtons").innerHTML = `
+                <button onclick="hideModal('customDialogModal')" class="bg-white/15 hover:bg-white/25 text-white font-bold px-4 py-2.5 rounded-xl text-sm">
+                    Nahi
+                </button>
+                <button onclick="hideModal('customDialogModal'); leaveGame();" class="btn-juicy bg-rose-500 hover:bg-rose-400 text-white font-extrabold px-5 py-2.5 rounded-xl text-sm">
+                    Haan, Bahar Jayein
+                </button>
+            `;
+            showModal("customDialogModal");
+        }
+
+        function leaveGame() {
+            if (roomRef) {
+                roomRef.off();
+                roomRef = null;
+            }
+            localSession.mode = "NONE";
+            localSession.roomCode = null;
+            currentRoomState = null;
+            document.getElementById("roomCodeBadge").classList.add("hidden");
+            document.getElementById("btnLeaveRoom").classList.add("hidden");
+            ["revealModal", "bankerModal", "finalShowdownModal", "victoryModal"].forEach(hideModal);
+            showScreen("homeScreen");
+        }
+
+        /* ==========================================================================
+           12. WINDOW ONLOAD BOOTSTRAP
+           ========================================================================== */
+        window.onload = async function () {
+            initFirebase();
+            await loadAllVoicesFromIDB();
+            renderVoiceStudioSlots();
+        };
+    </script>
+</body>
+</html>
+```
