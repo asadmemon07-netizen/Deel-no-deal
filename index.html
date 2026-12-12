@@ -141,19 +141,18 @@
                         </span>
                     </div>
                     <p class="text-[11px] sm:text-xs text-indigo-200 font-semibold">
-                        Deal or No Deal • Live Multiplayer & Voice Studio
+                        Live Multiplayer (Deal or No Deal) • Roast & Voice Studio
                     </p>
                 </div>
             </div>
 
             <!-- Action & Voice Mode Controls -->
             <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <!-- Quick Voice Mode Selector Pill -->
                 <select id="headerVoiceModeSelect" onchange="setVoiceMode(this.value)" title="Host Voice Style Chunein"
                     class="bg-indigo-900 border-2 border-amber-400/80 text-amber-200 font-extrabold text-xs sm:text-sm rounded-xl px-2.5 py-2 focus:outline-none cursor-pointer">
                     <option value="bhari">🎙️ Bhari Host (KBC)</option>
-                    <option value="tafreeh">😂 Tafreeh Host</option>
-                    <option value="custom">🎤 Meri Mic Voice</option>
+                    <option value="tafreeh">😂 Tafreeh Roast Host</option>
+                    <option value="mic">🎤 Meri Mic Voice</option>
                 </select>
 
                 <button id="btnSound" onclick="toggleSound()" class="btn-juicy bg-sky-500 hover:bg-sky-400 text-white font-bold px-3 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1">
@@ -178,7 +177,7 @@
     </header>
 
     <!-- ========================================================================= -->
-    <!-- LIVE SPOKEN CAPTION BANNER (ALWAYS VISIBLE FOR CLEAR READABILITY)         -->
+    <!-- LIVE CAPTION & ROAST COMMENTARY BANNER                                    -->
     <!-- ========================================================================= -->
     <div class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3">
         <div id="hostCommentaryBar" class="bg-gradient-to-r from-purple-900/95 via-indigo-900/95 to-purple-900/95 border-2 border-amber-400/80 rounded-2xl px-4 py-2.5 shadow-xl flex items-center gap-3 transition-all">
@@ -224,7 +223,6 @@
                 </p>
             </div>
 
-            <!-- Player Name Input -->
             <div class="max-w-md mx-auto mb-6">
                 <label class="block text-xs sm:text-sm font-bold text-amber-300 mb-1.5 uppercase tracking-wider">
                     Apna Naam Likhein (Player / Host Name):
@@ -233,9 +231,8 @@
                     class="w-full bg-indigo-900/90 border-2 border-amber-400/70 rounded-2xl px-4 py-3 text-base sm:text-lg font-bold text-white placeholder-indigo-300/50 focus:outline-none focus:border-amber-300">
             </div>
 
-            <!-- 3 Entry Mode Cards -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <!-- Card 1: Create Live Room (Host/Banker) -->
+                <!-- Card 1: Create Live Room -->
                 <div class="bg-gradient-to-b from-amber-400/20 to-orange-500/20 border-2 border-amber-400 rounded-3xl p-4 flex flex-col justify-between gap-3">
                     <div>
                         <div class="text-3xl mb-1">👑</div>
@@ -249,7 +246,7 @@
                     </button>
                 </div>
 
-                <!-- Card 2: Join Live Room (Kids) -->
+                <!-- Card 2: Join Live Room -->
                 <div class="bg-gradient-to-b from-emerald-400/20 to-teal-600/20 border-2 border-emerald-400 rounded-3xl p-4 flex flex-col justify-between gap-3">
                     <div>
                         <div class="text-3xl mb-1">📲</div>
@@ -271,7 +268,7 @@
                         <div class="text-3xl mb-1">🎮</div>
                         <h3 class="text-lg font-extrabold text-sky-300">Solo Mode</h3>
                         <p class="text-xs text-indigo-100 mt-1">
-                            Akelay aik hi mobile par full game, dono voice styles aur sound effects ke saath khelein!
+                            Akelay aik hi mobile par full game, roasting commentary aur sound effects ke saath khelein!
                         </p>
                     </div>
                     <button onclick="startSoloMode()" class="btn-juicy w-full bg-sky-500 hover:bg-sky-400 text-white font-extrabold py-3 rounded-2xl text-sm">
@@ -280,7 +277,6 @@
                 </div>
             </div>
 
-            <!-- Firebase & Voice Quick Links -->
             <div class="mt-5 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs text-indigo-200">
                 <div id="firebaseConnectionBadge" class="flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
@@ -324,7 +320,6 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <!-- Joined Players List -->
                 <div class="lg:col-span-6 bg-white/5 border border-white/15 rounded-2xl p-4">
                     <div class="flex items-center justify-between mb-3">
                         <h3 class="text-lg font-extrabold text-amber-300">👨‍👩‍👧‍👦 Joined Players (<span id="lobbyPlayerCount">1</span>)</h3>
@@ -333,7 +328,6 @@
                     <div id="lobbyPlayersList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
                 </div>
 
-                <!-- Host Game Setup -->
                 <div class="lg:col-span-6 bg-white/5 border border-white/15 rounded-2xl p-4 flex flex-col justify-between">
                     <div>
                         <h3 class="text-lg font-extrabold text-amber-300 mb-3">🎁 Boxes & Inaam Setup</h3>
@@ -384,7 +378,6 @@
                     Main Player apna Lucky Box lock karega.
                 </p>
 
-                <!-- BIG PULSING BUTTON FOR BOX HOLDER WHEN THEIR BOX IS REQUESTED -->
                 <div id="boxHolderActionDock" class="hidden mt-3">
                     <button id="btnOpenRequestedBox" onclick="boxHolderOpenMyBox()" class="btn-juicy bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-lg sm:text-xl px-6 py-3.5 rounded-2xl border-4 border-white animate-bounce shadow-2xl">
                         🔓 OPEN MY BOX #1!
@@ -392,7 +385,6 @@
                 </div>
             </div>
 
-            <!-- Lucky Box Dock -->
             <div class="flex items-center gap-3 bg-indigo-950/80 border-2 border-amber-400/70 px-4 py-2.5 rounded-2xl min-w-[220px] justify-center">
                 <div id="playerBoxSlot" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/10 border-2 border-dashed border-amber-300/60 flex items-center justify-center text-2xl font-bold text-amber-300">
                     ?
@@ -420,7 +412,7 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
-                    <input id="inputBankerOfferText" type="text" placeholder="Maslan: 1 Dairy Milk + 1 Lays"
+                    <input id="inputBankerOfferText" type="text" placeholder="Maslan: Kinder Joy + Lays"
                         class="flex-grow lg:w-64 bg-indigo-950 border-2 border-amber-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none">
                     <button onclick="fillSuggestedBankerOffer()" class="btn-juicy bg-sky-500 hover:bg-sky-400 text-white font-bold px-3 py-2.5 rounded-xl text-xs">
                         ✨ Auto Suggest
@@ -432,7 +424,7 @@
             </div>
         </section>
 
-        <!-- MY ASSIGNED BOXES STRIP (FOR BOX HOLDERS) -->
+        <!-- MY ASSIGNED BOXES STRIP -->
         <section id="myAssignedBoxesStrip" class="hidden bg-emerald-950/70 border-2 border-emerald-400/70 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
                 <span class="text-2xl">🙋‍♂️</span>
@@ -516,7 +508,7 @@
             <div class="bg-white/10 border-2 border-amber-400/80 rounded-2xl p-4 mb-6 shadow-inner">
                 <div class="text-xs uppercase tracking-wider text-amber-300 font-bold mb-1">Banker Ki Offer:</div>
                 <div id="bankerOfferDisplay" class="text-2xl sm:text-3xl font-extrabold text-white">
-                    🎁 1 Dairy Milk + 1 Lays
+                    🎁 Kinder Joy + Lays
                 </div>
             </div>
 
@@ -594,7 +586,6 @@
     <!-- ========================================================================= -->
     <div id="voiceStudioModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden items-center justify-center p-4">
         <div class="bg-indigo-950 border-4 border-amber-400 rounded-3xl max-w-3xl w-full p-4 sm:p-6 text-white shadow-2xl flex flex-col max-h-[92vh]">
-            <!-- Header -->
             <div class="flex items-center justify-between border-b border-white/20 pb-3 mb-3">
                 <div>
                     <h3 class="text-xl sm:text-2xl font-extrabold text-amber-300 flex items-center gap-2">
@@ -607,10 +598,9 @@
                 <button onclick="closeVoiceStudioModal()" class="bg-white/10 hover:bg-white/20 text-white w-9 h-9 rounded-full font-bold">✕</button>
             </div>
 
-            <!-- Tabs -->
             <div class="grid grid-cols-2 gap-2 mb-3 bg-indigo-900/70 p-1.5 rounded-2xl border border-white/15">
                 <button type="button" id="studioTabVoiceBtn" onclick="switchStudioTab('voice')" class="py-2 px-3 rounded-xl font-extrabold text-xs sm:text-sm bg-amber-400 text-indigo-950 shadow">
-                    🎙️ Voice & Speed Settings
+                    🎙️ Voice & Roast Settings
                 </button>
                 <button type="button" id="studioTabPrizesBtn" onclick="switchStudioTab('prizes')" class="py-2 px-3 rounded-xl font-extrabold text-xs sm:text-sm text-white hover:bg-white/10">
                     🎁 Boxes & Inaam Edit
@@ -619,23 +609,22 @@
 
             <!-- TAB 1: VOICE & SPEED STUDIO -->
             <div id="studioVoicePanel" class="overflow-y-auto pr-1 space-y-3 flex-grow mb-3">
-                <!-- 3 Voice Mode Cards -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <button type="button" onclick="setVoiceMode('bhari')" id="modeCard_bhari"
                         class="p-3 rounded-2xl border-2 text-left transition bg-amber-400/25 border-amber-400">
                         <div class="text-xl mb-0.5">🎙️</div>
                         <div class="font-extrabold text-sm text-amber-300">Bhari Host (KBC)</div>
-                        <div class="text-[11px] text-indigo-200">Deep, gambhir & dramai Amitabh style</div>
+                        <div class="text-[11px] text-indigo-200">Deep, gambhir & dramai game-show style</div>
                     </button>
 
                     <button type="button" onclick="setVoiceMode('tafreeh')" id="modeCard_tafreeh"
                         class="p-3 rounded-2xl border-2 text-left transition bg-white/10 border-white/15">
                         <div class="text-xl mb-0.5">😂</div>
-                        <div class="font-extrabold text-sm text-emerald-300">Tafreeh Host</div>
-                        <div class="text-[11px] text-indigo-200">Mazedar, hasti hui Desi masti awaaz</div>
+                        <div class="font-extrabold text-sm text-emerald-300">Tafreeh Roast Host</div>
+                        <div class="text-[11px] text-indigo-200">Self-roast + bache ki full masti roast</div>
                     </button>
 
-                    <button type="button" onclick="setVoiceMode('custom')" id="modeCard_custom"
+                    <button type="button" onclick="setVoiceMode('mic')" id="modeCard_mic"
                         class="p-3 rounded-2xl border-2 text-left transition bg-white/10 border-white/15">
                         <div class="text-xl mb-0.5">🎤</div>
                         <div class="font-extrabold text-sm text-sky-300">Meri Mic Voice</div>
@@ -643,7 +632,7 @@
                     </button>
                 </div>
 
-                <!-- Speech Speed Control Slider -->
+                <!-- Speech Speed Slider -->
                 <div class="bg-indigo-900/80 border border-amber-400/50 rounded-2xl p-3">
                     <div class="flex items-center justify-between mb-1.5">
                         <span class="text-xs sm:text-sm font-extrabold text-amber-300">
@@ -658,7 +647,7 @@
                         class="w-full accent-amber-400 cursor-pointer">
                     <div class="flex justify-between text-[10px] text-indigo-300 font-semibold mt-1">
                         <span>0.65x (Bohot Ahista)</span>
-                        <span>0.82x (Recommended)</span>
+                        <span>0.82x (Default Clear)</span>
                         <span>1.15x (Tez)</span>
                     </div>
                 </div>
@@ -680,10 +669,9 @@
                 </div>
 
                 <div id="micStatusBanner" class="bg-sky-500/20 border border-sky-400/50 rounded-2xl p-2.5 text-xs text-sky-100">
-                    💡 Har event ke neeche <strong>▶️ Bhari Suno</strong> ya <strong>▶️ Tafreeh Suno</strong> daba kar live test karein, ya apni mic awaaz record karein!
+                    💡 Har event ke neeche <strong>▶️ Bhari Suno</strong> ya <strong>▶️ Tafreeh Roast Suno</strong> daba kar check karein, ya apni mic awaaz record karein!
                 </div>
 
-                <!-- 8 Event Voice Slots -->
                 <div id="voiceSlotsContainer" class="space-y-2.5"></div>
             </div>
 
@@ -846,78 +834,99 @@
         }
 
         /* ==========================================================================
-           2. DUAL VOICE STYLES (BHARI KBC HOST + TAFREEH HOST) + ROCK-SOLID MOBILE TTS
+           2. DYNAMIC PRIZE-AWARE ROASTING & COMMENTARY ENGINE (SELF + KID ROAST)
            ========================================================================== */
         let voiceSettings = {
-            mode: localStorage.getItem("bachonVoiceMode_v1") || "bhari", // "bhari" | "tafreeh" | "custom"
+            mode: localStorage.getItem("bachonVoiceMode_v1") || "tafreeh", // "bhari" | "tafreeh" | "mic"
             speed: parseFloat(localStorage.getItem("bachonSpeechSpeed_v1")) || 0.82
         };
 
         const VOICE_SLOTS = [
             {
                 key: "boxIntro",
-                title: "1. Box Khulne Se Pehle / Lucky Lock",
+                title: "1. Box Khulne Se Pehle / Self Roast",
                 emoji: "📦",
-                bhariText: "Deviyon aur sajjanon, ab khulne ja raha hai yeh box. Dekhte hain iske andar kya chhupa hai.",
-                tafreehText: "Chalo bhai, dekhte hain is box mein kya chhupa hai, dil thaam lo!"
+                bhariTemplate: ({ boxNum, playerName }) =>
+                    `Deviyon aur sajjanon, ab khulne ja raha hai Box number ${boxNum}. ${playerName || "Aap"} ka imtihaan aur mera host wala andaaz dono daao par hain.`,
+                tafreehTemplate: ({ boxNum, playerName }) =>
+                    `Main yahan mike pakar kar baitha hoon aur ${playerName || "bhai"} Box number ${boxNum} khulwa rahe hain! Agar is baar bhi galat nikla to main khud apna mike band kar loonga!`
             },
             {
                 key: "empty",
-                title: "2. Khali Box Khulne Par",
+                title: "2. Khali Box Par (Kid + Self Roast)",
                 emoji: "💨",
-                bhariText: "Kuch nahi, bilkul khali. Ek aur mauqa haath se nikalta hua, par khel abhi baqi hai.",
-                tafreehText: "Hahahaha! Khali box! Is mein to sirf hawa nikli, bach gaye guru!"
+                bhariTemplate: ({ boxNum, prizeName, playerName }) =>
+                    `Box number ${boxNum} mein ${prizeName}. Ek aur mauqa haath se nikalta hua, par khel abhi baqi hai.`,
+                tafreehTemplate: ({ boxNum, prizeName, playerName }) =>
+                    `Hahahaha! Box number ${boxNum} mein ${prizeName}! Itni soch-vichar ke baad khali box? Lagta hai ${playerName || "tumhare"} luck ne chhutti le li, aur main host hokar bhi hawa hi bech raha hoon!`
             },
             {
                 key: "small",
-                title: "3. Papad / Chhota Inaam Khulne Par",
+                title: "3. Papad / Chhota Inaam Par (Roast)",
                 emoji: "🥨",
-                bhariText: "Ek chhota sa uphaar khula hai, par bade inaam abhi bhi baqi boxes mein mehfooz hain.",
-                tafreehText: "Arre wah! Papad nikal aaya, thora namkeen bhi ho jaye!"
+                bhariTemplate: ({ boxNum, prizeName }) =>
+                    `Box number ${boxNum} se ${prizeName} nikal aaya hai. Bade inaam abhi baqi boxes mein mehfooz hain.`,
+                tafreehTemplate: ({ boxNum, prizeName, playerName }) =>
+                    `Arre wah! Box number ${boxNum} se ${prizeName} nikal aaya! Chal ${playerName || "bhai"}, kam se kam thora namkeen ya snack to mil gaya, warna main host to sirf baatein hi kar sakta hoon!`
             },
             {
                 key: "big",
-                title: "4. Bada Inaam (Dairy Milk) Khulne Par",
+                title: "4. Bada Inaam Miss Hone Par (Roast)",
                 emoji: "🍫",
-                bhariText: "Oho, bade badhiya inaam se haath dhona pada hai aapko. Khel mein ab asli imtihaan shuru hota hai.",
-                tafreehText: "Oye hoye! Dairy Milk gayi haath se! Ab kya hoga!"
+                bhariTemplate: ({ boxNum, prizeName, playerName }) =>
+                    `Oho, Box number ${boxNum} se ${prizeName} nikal gaya. ${playerName || "Aap"} ko is bade inaam se haath dhona pada hai.`,
+                tafreehTemplate: ({ boxNum, prizeName, playerName }) =>
+                    `Oye hoye! Box number ${boxNum} se ${prizeName} nikal gaya! ${playerName || "Bacha"}, box ne tumhare saath prank kar diya! Aur main bechara host sirf tamasha dekh raha hoon!`
             },
             {
                 key: "banker",
                 title: "5. Banker Ki Call Aane Par",
                 emoji: "📞",
-                bhariText: "Banker ka paighaam aa chuka hai, soch samajh kar faisla kijiye. Kya aap is offer ko qubool karte hain?",
-                tafreehText: "Tring tring! Banker sahab ki call aa gayi bhai! Suno kya offer de rahe hain!"
+                bhariTemplate: ({ offerText, playerName }) =>
+                    `Banker ka paighaam aa chuka hai, offer hai ${offerText}. ${playerName || "Aap"} soch samajh kar faisla kijiye.`,
+                tafreehTemplate: ({ offerText, playerName }) =>
+                    `Tring tring! Banker ne ${offerText} ki offer bhej di! Dekhte hain ${playerName || "tum"} hero bante ho ya Banker ke jaal mein phanste ho, main to bas aag mein ghee daal raha hoon!`
             },
             {
                 key: "deal",
-                title: "6. Deal Lene Par (Mubarakbaad)",
+                title: "6. Deal Lene Par (Mubarak + Roast)",
                 emoji: "🤝",
-                bhariText: "Aap ne Banker ki offer qubool kar li hai, bahut bahut mubarak ho, aapka khel shandaar raha!",
-                tafreehText: "Mubarak ho! Zabardast faisla! Aap ne Banker ko hara diya!"
+                bhariTemplate: ({ offerText, playerName }) =>
+                    `Aap ne ${offerText} ki deal qubool kar li hai. ${playerName || "Aap"} ko bahut bahut mubarak ho.`,
+                tafreehTemplate: ({ offerText, playerName }) =>
+                    `Mubarak ho! ${offerText} ki deal pakki kar li! ${playerName || "Tum"} ne to jaldi maan liya, lagta hai risk lene mein meri tarah darpok ho!`
             },
             {
                 key: "nodeal",
-                title: "7. No Deal Karne Par",
+                title: "7. No Deal Karne Par (Himmat + Roast)",
                 emoji: "🔥",
-                bhariText: "Himmat aur hosle ka faisla, No Deal! Ab muqabla aur bhi dilchasp ho gaya hai.",
-                tafreehText: "Himmat ho to aisi! No Deal! Ab dekhte hain aage kya hota hai!"
+                bhariTemplate: ({ playerName }) =>
+                    `Himmat aur hosle ka faisla, No Deal! ${playerName || "Aap"} ka khel ab aur dilchasp ho gaya hai.`,
+                tafreehTemplate: ({ playerName }) =>
+                    `Himmat ho to aisi! No Deal! ${playerName || "Bacha"} ne bara dil dikhaya... ab agar aage khali box nikla to main khud apni hosti par shaq kar loonga!`
             },
             {
                 key: "lucky",
-                title: "8. Aakhir Mein Lucky Box Khulne Par",
+                title: "8. Lucky Box Reveal (Exact Prize Name)",
                 emoji: "👑",
-                bhariText: "Ab waqt aa gaya hai aapke apne Lucky Box ka parda uthane ka. Dekhte hain kismat ne kya likha hai!",
-                tafreehText: "Ab khulta hai aapka apna Lucky Box, dekhte hain is mein kya chhupa tha, o teri!"
+                bhariTemplate: ({ boxNum, prizeName, playerName }) =>
+                    `Ab khulta hai ${playerName || "aapka"} Lucky Box number ${boxNum}. Is mein ${prizeName} nikla hai.`,
+                tafreehTemplate: ({ boxNum, prizeName, playerName }) =>
+                    `Ab khulta hai ${playerName || "tumhara"} Lucky Box number ${boxNum}... dekhte hain is mein kya chhupa tha... O teri! Is mein to ${prizeName} nikla! Main kehta tha na host ke paas asar hai!`
             }
         ];
 
-        function getVoiceLineForSlot(slotKey, preferredStyle = null, customDynamicText = null) {
-            const style = preferredStyle || (voiceSettings.mode === "custom" ? "tafreeh" : voiceSettings.mode);
+        function buildDynamicLine(slotKey, style, context = {}) {
             const slot = VOICE_SLOTS.find(s => s.key === slotKey);
-            if (customDynamicText) return customDynamicText;
-            if (!slot) return "";
-            return style === "bhari" ? slot.bhariText : slot.tafreehText;
+            if (!slot) return context.fallbackText || "";
+            const chosenStyle = style || (voiceSettings.mode === "bhari" ? "bhari" : "tafreeh");
+            const fn = chosenStyle === "bhari" ? slot.bhariTemplate : slot.tafreehTemplate;
+            return fn({
+                boxNum: context.boxNum !== undefined ? context.boxNum : "?",
+                prizeName: context.prizeName || "Surprise Gift",
+                offerText: context.offerText || "Special Offer",
+                playerName: context.playerName || "Player"
+            });
         }
 
         function setVoiceMode(mode) {
@@ -955,7 +964,7 @@
                     labelEl.textContent = `🎙️ Bhari Host (KBC Style) • Speed: ${voiceSettings.speed.toFixed(2)}x`;
                     if (avatarEl) avatarEl.textContent = "🎙️";
                 } else if (voiceSettings.mode === "tafreeh") {
-                    labelEl.textContent = `😂 Tafreeh Desi Host • Speed: ${voiceSettings.speed.toFixed(2)}x`;
+                    labelEl.textContent = `😂 Tafreeh Roast Host • Speed: ${voiceSettings.speed.toFixed(2)}x`;
                     if (avatarEl) avatarEl.textContent = "😂";
                 } else {
                     labelEl.textContent = `🎤 Meri Mic Voice • Speed: ${voiceSettings.speed.toFixed(2)}x`;
@@ -963,7 +972,7 @@
                 }
             }
 
-            ["bhari", "tafreeh", "custom"].forEach(m => {
+            ["bhari", "tafreeh", "mic"].forEach(m => {
                 const card = document.getElementById(`modeCard_${m}`);
                 if (!card) return;
                 if (m === voiceSettings.mode) {
@@ -979,7 +988,7 @@
            ========================================================================== */
         let cachedPreferredVoice = null;
         let speechTimer = null;
-        let activeUtteranceRef = null; // Prevents mobile Chrome garbage collection bug
+        let activeUtteranceRef = null;
         let audioUnlocked = false;
 
         function selectClearestVoice() {
@@ -1012,7 +1021,6 @@
             window.speechSynthesis.onvoiceschanged = selectClearestVoice;
         }
 
-        // Auto-unlock AudioContext + speechSynthesis on the very first user tap/pointerdown
         function unlockAudioOnFirstTap() {
             if (!audioCtx) {
                 try {
@@ -1030,7 +1038,6 @@
                     if (window.speechSynthesis.paused) {
                         window.speechSynthesis.resume();
                     }
-                    // Prime mobile speech engine with a silent zero-volume utterance on user gesture
                     const primer = new SpeechSynthesisUtterance(" ");
                     primer.volume = 0;
                     primer.rate = 1;
@@ -1049,11 +1056,7 @@
             if (badge) badge.classList.toggle("hidden", !on);
         }
 
-        /**
-         * Single clean speechSynthesis.speak() call with a 60ms delay after cancel()
-         * so Android Chrome never locks up or drops speech.
-         */
-        function speakTextWithStyle(text, style = "bhari") {
+        function speakTextWithStyle(text, style = "tafreeh") {
             if (!soundEnabled || !("speechSynthesis" in window) || !text) return;
 
             const cleanText = text
@@ -1073,12 +1076,11 @@
                 }
             } catch (e) {}
 
-            // 60ms delay after cancel() prevents Android Chrome from swallowing the next speak() call
             speechTimer = setTimeout(() => {
                 try {
                     selectClearestVoice();
                     const utterance = new SpeechSynthesisUtterance(cleanText);
-                    activeUtteranceRef = utterance; // Keep reference alive during playback
+                    activeUtteranceRef = utterance;
 
                     if (cachedPreferredVoice) {
                         utterance.voice = cachedPreferredVoice;
@@ -1089,7 +1091,7 @@
 
                     const baseSpeed = voiceSettings.speed || 0.82;
                     utterance.rate = style === "bhari"
-                        ? Math.max(0.55, baseSpeed * 0.95)
+                        ? Math.max(0.55, baseSpeed * 0.94)
                         : Math.max(0.60, baseSpeed * 1.02);
                     utterance.pitch = style === "bhari" ? 0.72 : 1.08;
                     utterance.volume = 1.0;
@@ -1111,31 +1113,29 @@
             }, 60);
         }
 
-        function triggerCommentaryAndVoice(slotKey, dynamicText = null, overrideStyle = null) {
-            const activeStyle = overrideStyle || voiceSettings.mode;
-            const textToDisplay = dynamicText || getVoiceLineForSlot(slotKey, activeStyle === "custom" ? "tafreeh" : activeStyle);
+        function triggerCommentaryAndVoice(slotKey, context = {}) {
+            const activeStyle = voiceSettings.mode;
+            const ttsStyle = activeStyle === "bhari" ? "bhari" : "tafreeh";
+            const line = buildDynamicLine(slotKey, ttsStyle, context);
 
             const sub = document.getElementById("hostSubtitleText");
-            if (sub && textToDisplay) {
-                sub.textContent = `"${textToDisplay}"`;
+            if (sub && line) {
+                sub.textContent = `"${line}"`;
             }
 
             if (!soundEnabled) return;
 
-            // Priority 1: If Custom Mic mode is active and a recording exists for this slot, play it
-            if (activeStyle === "custom" && slotKey && voiceClipsMap[slotKey]) {
+            if (activeStyle === "mic" && slotKey && voiceClipsMap[slotKey]) {
                 const played = playVoiceClip(slotKey);
                 if (played) return;
             }
 
-            // Priority 2: Single clean TTS utterance in selected style ('bhari' or 'tafreeh')
-            const ttsStyle = (activeStyle === "bhari") ? "bhari" : "tafreeh";
-            speakTextWithStyle(textToDisplay, ttsStyle);
+            speakTextWithStyle(line, ttsStyle);
         }
 
         function testCurrentHostVoice() {
             unlockAudioOnFirstTap();
-            if (voiceSettings.mode === "custom") {
+            if (voiceSettings.mode === "mic") {
                 const firstKey = Object.keys(voiceClipsMap)[0];
                 if (firstKey) {
                     playVoiceClip(firstKey);
@@ -1143,14 +1143,18 @@
                 }
             }
             const style = voiceSettings.mode === "bhari" ? "bhari" : "tafreeh";
-            previewVoiceSample("boxIntro", style);
+            previewVoiceSample("big", style);
         }
 
         function previewVoiceSample(slotKey, style) {
             unlockAudioOnFirstTap();
-            const slot = VOICE_SLOTS.find(s => s.key === slotKey);
-            if (!slot) return;
-            const line = style === "bhari" ? slot.bhariText : slot.tafreehText;
+            const sampleCtx = {
+                boxNum: 5,
+                prizeName: slotKey === "empty" ? "Khali Box" : (slotKey === "small" ? "Papad" : "Kinder Joy"),
+                offerText: "Dairy Milk + Kinder Joy",
+                playerName: localSession.playerName || "Hamza"
+            };
+            const line = buildDynamicLine(slotKey, style, sampleCtx);
             const sub = document.getElementById("hostSubtitleText");
             if (sub) sub.textContent = `"${line}"`;
             speakTextWithStyle(line, style);
@@ -1275,7 +1279,7 @@
 
                 recorder.start();
                 renderVoiceStudioSlots();
-                setMicBanner("🔴 <strong>Recording...</strong> Apni awaaz bolein aur ⏹ Stop dabayein!");
+                setMicBanner("🔴 <strong>Recording...</strong> Apni roast wali awaaz bolein aur ⏹ Stop dabayein!");
                 recTimer = setTimeout(() => {
                     if (activeRecorder && activeRecKey === key) activeRecorder.stop();
                 }, 8000);
@@ -1360,9 +1364,14 @@
             const container = document.getElementById("voiceSlotsContainer");
             if (!container) return;
             container.innerHTML = "";
+            const sampleCtx = { boxNum: 3, prizeName: "Kinder Joy", offerText: "Dairy Milk", playerName: "Hamza" };
+
             VOICE_SLOTS.forEach(slot => {
                 const hasClip = Boolean(voiceClipsMap[slot.key]);
                 const isRec = activeRecKey === slot.key;
+                const bhariPreview = buildDynamicLine(slot.key, "bhari", sampleCtx);
+                const tafreehPreview = buildDynamicLine(slot.key, "tafreeh", sampleCtx);
+
                 const div = document.createElement("div");
                 div.className = "rounded-2xl p-3 border bg-white/10 border-white/15 flex flex-col gap-2";
                 div.innerHTML = `
@@ -1372,13 +1381,13 @@
                             <div class="text-xs sm:text-sm font-extrabold text-amber-300">${slot.title}</div>
                         </div>
                         <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${hasClip ? "bg-emerald-400 text-indigo-950" : "bg-white/10 text-indigo-200"}">
-                            ${isRec ? "🔴 Recording..." : (hasClip ? "✅ Mic Saved" : "TTS Active")}
+                            ${isRec ? "🔴 Recording..." : (hasClip ? "✅ Mic Saved" : "Dynamic TTS")}
                         </span>
                     </div>
 
                     <div class="text-[11px] text-amber-100/90 bg-indigo-950/60 rounded-xl p-2 space-y-1">
-                        <div><strong class="text-amber-300">🎙️ Bhari:</strong> "${slot.bhariText}"</div>
-                        <div><strong class="text-emerald-300">😂 Tafreeh:</strong> "${slot.tafreehText}"</div>
+                        <div><strong class="text-amber-300">🎙️ Bhari:</strong> "${bhariPreview}"</div>
+                        <div><strong class="text-emerald-300">😂 Roast:</strong> "${tafreehPreview}"</div>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
@@ -1388,7 +1397,7 @@
                         </button>
                         <button type="button" onclick="previewVoiceSample('${slot.key}', 'tafreeh')"
                             class="btn-juicy bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold px-2.5 py-1.5 rounded-xl text-xs">
-                            ▶️ Tafreeh Suno
+                            ▶️ Tafreeh Roast Suno
                         </button>
                         <button type="button" onclick="toggleRecordVoice('${slot.key}')"
                             class="btn-juicy ${isRec ? "bg-rose-600 recording-active" : "bg-rose-500 hover:bg-rose-400"} text-white font-bold px-2.5 py-1.5 rounded-xl text-xs">
@@ -1626,22 +1635,22 @@
            6. DEFAULT PRIZES & STUDIO PRIZE EDITOR
            ========================================================================== */
         const DEFAULT_PRIZES = [
-            { name: "Bada Dairy Milk Silk", emoji: "🍫", tier: 4, isEmpty: false },
-            { name: "500 Rupees Eidi!", emoji: "💵", tier: 4, isEmpty: false },
+            { name: "Dairy Milk Silk", emoji: "🍫", tier: 4, isEmpty: false },
+            { name: "100 Rupees Eidi", emoji: "💵", tier: 4, isEmpty: false },
             { name: "Kinder Joy", emoji: "🥚", tier: 3, isEmpty: false },
             { name: "Ice Cream Cup", emoji: "🍨", tier: 3, isEmpty: false },
             { name: "Dairy Milk Chocolate", emoji: "🍬", tier: 3, isEmpty: false },
-            { name: "Lays / Kurkure Packet", emoji: "🥔", tier: 2, isEmpty: false },
+            { name: "Lays Packet", emoji: "🥔", tier: 2, isEmpty: false },
             { name: "Juice Box", emoji: "🧃", tier: 2, isEmpty: false },
-            { name: "Papad / Slanty", emoji: "🥨", tier: 2, isEmpty: false },
-            { name: "Toffee / Lollipop", emoji: "🍭", tier: 1, isEmpty: false },
-            { name: "Khali Box (Kuch Nahi!)", emoji: "😅", tier: 0, isEmpty: true },
-            { name: "Oho! Sirf Hawa!", emoji: "💨", tier: 0, isEmpty: true },
-            { name: "Khali Dabba!", emoji: "🙈", tier: 0, isEmpty: true },
-            { name: "Cupcake / Brownie", emoji: "🧁", tier: 3, isEmpty: false },
+            { name: "Papad", emoji: "🥨", tier: 2, isEmpty: false },
+            { name: "Toffee", emoji: "🍭", tier: 1, isEmpty: false },
+            { name: "Khali Box", emoji: "😅", tier: 0, isEmpty: true },
+            { name: "Khali Box", emoji: "💨", tier: 0, isEmpty: true },
+            { name: "Khali Box", emoji: "🙈", tier: 0, isEmpty: true },
+            { name: "Cupcake", emoji: "🧁", tier: 3, isEmpty: false },
             { name: "Biscuit Pack", emoji: "🍪", tier: 2, isEmpty: false },
-            { name: "100 Rupees Eidi!", emoji: "💸", tier: 3, isEmpty: false },
-            { name: "Aik Aur Try (Bonus)", emoji: "🔄", tier: 1, isEmpty: false }
+            { name: "50 Rupees Eidi", emoji: "💸", tier: 3, isEmpty: false },
+            { name: "Bonus Try", emoji: "🔄", tier: 1, isEmpty: false }
         ];
 
         const BOX_COLORS = [
@@ -1718,7 +1727,7 @@
            7. SESSION & MULTIPLAYER / SOLO STATE MANAGEMENT
            ========================================================================== */
         let localSession = {
-            mode: "NONE", // "MULTIPLAYER" | "SOLO"
+            mode: "NONE",
             playerId: "p_" + Math.random().toString(36).substring(2, 9),
             playerName: "",
             roomCode: null,
@@ -1879,7 +1888,7 @@
                 event: {
                     id: "init_" + Date.now(),
                     slotKey: "boxIntro",
-                    dynamicText: null,
+                    context: { boxNum: "?", prizeName: "Surprise", playerName: name },
                     sfx: "lucky"
                 },
                 players: {
@@ -2053,7 +2062,7 @@
                 event: {
                     id: "start_" + Date.now(),
                     slotKey: "boxIntro",
-                    dynamicText: `Deviyon aur sajjanon, khel shuru ho gaya hai! ${mainPlayerName} apna Lucky Box chunein!`,
+                    context: { boxNum: "?", prizeName: "Surprise", playerName: mainPlayerName },
                     sfx: "lucky"
                 }
             });
@@ -2073,7 +2082,7 @@
             if (room.event && room.event.id && room.event.id !== lastProcessedEventId) {
                 lastProcessedEventId = room.event.id;
                 if (room.event.sfx) playSoundEffect(room.event.sfx);
-                triggerCommentaryAndVoice(room.event.slotKey, room.event.dynamicText || null);
+                triggerCommentaryAndVoice(room.event.slotKey, room.event.context || {});
             }
 
             const myId = localSession.playerId;
@@ -2307,7 +2316,7 @@
         }
 
         /* ==========================================================================
-           10. GAMEPLAY ACTIONS
+           10. GAMEPLAY ACTIONS WITH EXACT PRIZE.NAME & ROASTING CONTEXT
            ========================================================================== */
         function commitStateUpdate(patch) {
             if (localSession.mode === "SOLO") {
@@ -2316,6 +2325,11 @@
             } else if (roomRef) {
                 roomRef.update(patch);
             }
+        }
+
+        function getMainPlayerName(room) {
+            if (!room) return localSession.playerName || "Player";
+            return (room.players && room.players[room.mainPlayerId] && room.players[room.mainPlayerId].name) || localSession.playerName || "Player";
         }
 
         function onBoxTapped(boxId) {
@@ -2327,13 +2341,10 @@
             const myId = localSession.playerId;
             const isSolo = (localSession.mode === "SOLO");
             const isMainPlayer = isSolo || (room.mainPlayerId === myId);
+            const mainPlayerName = getMainPlayerName(room);
 
             if (room.phase === "PICK_LUCKY_BOX" && isMainPlayer) {
                 const updatedBoxes = room.boxes.map(b => b.id === boxId ? { ...b, isLuckyBox: true } : b);
-                const lockLine = (voiceSettings.mode === "bhari")
-                    ? `Box number ${box.number} ko lock kar diya gaya hai, ab dekhte hain kismat kahan le jati hai.`
-                    : `Wah bhai wah! Box number ${box.number} lock ho gaya! Ab boxes kholna shuru karo!`;
-
                 commitStateUpdate({
                     boxes: updatedBoxes,
                     luckyBoxId: boxId,
@@ -2341,7 +2352,7 @@
                     event: {
                         id: "lucky_" + Date.now(),
                         slotKey: "boxIntro",
-                        dynamicText: lockLine,
+                        context: { boxNum: box.number, prizeName: box.prize.name, playerName: mainPlayerName },
                         sfx: "lucky"
                     }
                 });
@@ -2358,15 +2369,12 @@
                     return;
                 }
                 if (isMainPlayer) {
-                    const reqLine = (voiceSettings.mode === "bhari")
-                        ? `Deviyon aur sajjanon, ab khulne ja raha hai Box number ${box.number}. ${box.holderName}, is box ko khola jaye.`
-                        : `${box.holderName}, apna Box number ${box.number} kholein! Dekhte hain kya niklega!`;
                     commitStateUpdate({
                         requestedBoxId: boxId,
                         event: {
                             id: "req_" + Date.now(),
                             slotKey: "boxIntro",
-                            dynamicText: reqLine,
+                            context: { boxNum: box.number, prizeName: box.prize.name, playerName: box.holderName || mainPlayerName },
                             sfx: "snack"
                         }
                     });
@@ -2401,6 +2409,7 @@
                     nextPhase = (localSession.mode === "SOLO") ? "BANKER_OFFER" : "BANKER_READY";
                 }
 
+                const exactPrizeName = box.prize.name;
                 const tier = box.prize.tier !== undefined ? box.prize.tier : (box.prize.isEmpty ? 0 : 2);
                 let slotKey = "small";
                 let sfx = "snack";
@@ -2413,6 +2422,7 @@
                     sfx = "bigloss";
                 }
 
+                const mainPlayerName = getMainPlayerName(room);
                 const patch = {
                     boxes: updatedBoxes,
                     boxesToOpen: newQuota,
@@ -2426,7 +2436,11 @@
                     event: {
                         id: "open_" + Date.now(),
                         slotKey: slotKey,
-                        dynamicText: null,
+                        context: {
+                            boxNum: box.number,
+                            prizeName: exactPrizeName,
+                            playerName: mainPlayerName
+                        },
                         sfx: sfx
                     }
                 };
@@ -2446,7 +2460,7 @@
                 const mid = sorted[Math.floor(sorted.length / 2)].prize;
                 return `${mid.emoji} ${mid.name}`;
             }
-            return "🍭 1 Toffee / Chocobar";
+            return "🍭 Toffee";
         }
 
         function fillSuggestedBankerOffer() {
@@ -2461,6 +2475,7 @@
                 offerText = computeAutoBankerOffer(currentRoomState.boxes || []);
                 document.getElementById("inputBankerOfferText").value = offerText;
             }
+            const mainPlayerName = getMainPlayerName(currentRoomState);
 
             commitStateUpdate({
                 phase: "BANKER_OFFER",
@@ -2469,7 +2484,7 @@
                 event: {
                     id: "banker_" + Date.now(),
                     slotKey: "banker",
-                    dynamicText: null,
+                    context: { offerText: offerText, playerName: mainPlayerName },
                     sfx: "ring"
                 }
             });
@@ -2478,12 +2493,13 @@
         function makeDealDecision(accepted) {
             const room = currentRoomState;
             if (!room) return;
+            const mainPlayerName = getMainPlayerName(room);
 
             if (accepted) {
                 const luckyBox = room.boxes.find(b => b.id === room.luckyBoxId);
                 const revealedAll = room.boxes.map(b => ({ ...b, isOpened: true }));
                 const offerStr = room.bankerOffer || "Special Prize";
-                const boxPrizeStr = luckyBox ? `${luckyBox.prize.emoji} ${luckyBox.prize.name}` : "Surprise";
+                const boxPrizeStr = luckyBox ? luckyBox.prize.name : "Surprise";
 
                 commitStateUpdate({
                     boxes: revealedAll,
@@ -2500,7 +2516,7 @@
                     event: {
                         id: "deal_" + Date.now(),
                         slotKey: "deal",
-                        dynamicText: null,
+                        context: { offerText: offerStr, prizeName: boxPrizeStr, playerName: mainPlayerName },
                         sfx: "win"
                     }
                 });
@@ -2518,7 +2534,7 @@
                     event: {
                         id: "nodeal_" + Date.now(),
                         slotKey: "nodeal",
-                        dynamicText: null,
+                        context: { playerName: mainPlayerName },
                         sfx: "nodeal"
                     }
                 });
@@ -2528,6 +2544,7 @@
         function resolveFinalChoice(didSwap) {
             const room = currentRoomState;
             if (!room) return;
+            const mainPlayerName = getMainPlayerName(room);
 
             const luckyBox = room.boxes.find(b => b.id === room.luckyBoxId);
             const otherBox = room.boxes.find(b => !b.isOpened && !b.isLuckyBox);
@@ -2536,8 +2553,8 @@
 
             const revealedAll = room.boxes.map(b => ({ ...b, isOpened: true }));
             const note = unchosen
-                ? `Box #${chosen.number} mein "${chosen.prize.emoji} ${chosen.prize.name}" nikla! (Doosre Box #${unchosen.number} mein "${unchosen.prize.emoji} ${unchosen.prize.name}" tha!)`
-                : `Box #${chosen.number} mein "${chosen.prize.emoji} ${chosen.prize.name}" nikla!`;
+                ? `Box #${chosen.number} mein "${chosen.prize.name}" nikla! (Doosre Box #${unchosen.number} mein "${unchosen.prize.name}" tha!)`
+                : `Box #${chosen.number} mein "${chosen.prize.name}" nikla!`;
 
             commitStateUpdate({
                 boxes: revealedAll,
@@ -2554,7 +2571,11 @@
                 event: {
                     id: "final_" + Date.now(),
                     slotKey: "lucky",
-                    dynamicText: null,
+                    context: {
+                        boxNum: chosen.number,
+                        prizeName: chosen.prize.name,
+                        playerName: mainPlayerName
+                    },
                     sfx: chosen.prize.isEmpty ? "womp" : "win"
                 }
             });
@@ -2576,13 +2597,13 @@
                 const tier = rev.prize.tier !== undefined ? rev.prize.tier : (rev.prize.isEmpty ? 0 : 2);
                 if (rev.prize.isEmpty) {
                     card.className = "bg-gradient-to-b from-emerald-300 to-teal-500 text-indigo-950 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl border-4 border-white animate-pop";
-                    document.getElementById("revealSubtext").textContent = "Hahahaha! Shukar hai! Khali box nikal gaya! 😅";
+                    document.getElementById("revealSubtext").textContent = `Hahahaha! ${rev.prize.name} nikal aaya! 😅`;
                 } else if (tier >= 3) {
                     card.className = "bg-gradient-to-b from-rose-400 to-red-600 text-white rounded-3xl max-w-md w-full p-6 text-center shadow-2xl border-4 border-white animate-pop";
-                    document.getElementById("revealSubtext").textContent = "Oye hoye! Yeh bada inaam game se bahar ho gaya! 😱";
+                    document.getElementById("revealSubtext").textContent = `Oye hoye! ${rev.prize.name} game se bahar ho gaya! 😱`;
                 } else {
                     card.className = "bg-gradient-to-b from-amber-300 to-amber-500 text-indigo-950 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl border-4 border-white animate-pop";
-                    document.getElementById("revealSubtext").textContent = "Yeh inaam ab game se bahar ho gaya hai!";
+                    document.getElementById("revealSubtext").textContent = `${rev.prize.name} nikal aaya!`;
                 }
                 showModal("revealModal");
             } else {
@@ -2592,7 +2613,7 @@
             if (room.phase === "BANKER_OFFER") {
                 hideModal("revealModal");
                 document.getElementById("bankerOfferDisplay").textContent = room.bankerOffer || "Special Offer";
-                const mainName = (room.players && room.players[room.mainPlayerId] && room.players[room.mainPlayerId].name) || "Main Player";
+                const mainName = getMainPlayerName(room);
                 document.getElementById("bankerDecisionMakerName").textContent = mainName;
 
                 document.getElementById("bankerDecisionButtons").classList.toggle("hidden", !isMainPlayer);
